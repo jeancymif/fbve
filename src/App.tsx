@@ -338,7 +338,7 @@ const PARTNERS: Partner[] = [
     contribution: "Dotation en connectivité, smartphones terrain et frais de transaction M-Pesa offerts.",
     badge: "Partenaire Connectivité",
     logoLetter: "V",
-    gradient: "from-red-600 to-rose-700"
+    gradient: "from-blue-600 to-indigo-700"
   },
   {
     id: 3,
@@ -356,7 +356,7 @@ const PARTNERS: Partner[] = [
     contribution: "Soutien logistique, camionnage et fourniture d'eau potable lors des distributions.",
     badge: "Logistique & Eau",
     logoLetter: "B",
-    gradient: "from-emerald-600 to-teal-700"
+    gradient: "from-blue-600 to-teal-700"
   },
   {
     id: 5,
@@ -818,6 +818,18 @@ export default function App() {
     });
   }, [lang]);
 
+  // Hero Automatic Image Carousel State & Timer
+  const [heroCarouselIndex, setHeroCarouselIndex] = useState<number>(0);
+  const [isHeroHovered, setIsHeroHovered] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isHeroHovered) return;
+    const interval = setInterval(() => {
+      setHeroCarouselIndex(prev => (prev + 1) % currentGallery.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [isHeroHovered, currentGallery.length]);
+
   const currentTeam: TeamMember[] = useMemo(() => {
     const list = TRANSLATED_TEAM[lang] || TRANSLATED_TEAM.FR;
     return TEAM_MEMBERS.map((orig, idx) => {
@@ -1049,7 +1061,7 @@ export default function App() {
       });
 
       // --- PAGE 1: HEADER & EXECUTIVE SUMMARY ---
-      doc.setFillColor(6, 78, 59); // emerald-900
+      doc.setFillColor(6, 78, 59); // blue-900
       doc.rect(0, 0, 210, 32, 'F');
 
       doc.setTextColor(255, 255, 255);
@@ -1268,21 +1280,21 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white flex justify-center items-start sm:py-6 sm:px-4">
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white flex flex-col w-full">
       
       {/* --- TOAST NOTIFICATION --- */}
       {toastMessage && (
-        <div className="fixed top-5 z-50 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-emerald-500/50 flex items-center gap-3 animate-bounce max-w-md w-11/12">
+        <div className="fixed top-5 z-50 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-blue-500/50 flex items-center gap-3 animate-bounce max-w-md w-11/12">
           <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
           <span className="text-xs sm:text-sm font-semibold">{toastMessage}</span>
         </div>
       )}
 
-      {/* --- MAIN APPLICATION FRAME CONTAINER --- */}
-      <div className="w-full max-w-5xl bg-slate-900 min-h-screen sm:min-h-[850px] sm:rounded-[36px] shadow-2xl overflow-hidden flex flex-col relative border border-slate-800">
+      {/* --- MAIN APPLICATION FULL SCREEN CONTAINER --- */}
+      <div className="w-full min-h-screen bg-slate-900 shadow-2xl overflow-hidden flex flex-col relative">
         
         {/* --- HEADER NAVBAR --- */}
-        <header className="sticky top-0 z-40 bg-emerald-950/95 text-white backdrop-blur-md border-b border-emerald-900/80 transition-all">
+        <header className="sticky top-0 z-40 bg-blue-950/95 text-white backdrop-blur-md border-b border-blue-900/80 transition-all">
           <div className="px-4 py-3.5 flex items-center justify-between max-w-6xl mx-auto">
             
             {/* Logo */}
@@ -1290,21 +1302,21 @@ export default function App() {
               onClick={() => setActiveTab('home')} 
               className="flex items-center gap-3 cursor-pointer group"
             >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-emerald-400 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-blue-400 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
                 <Heart className="w-6 h-6 text-amber-300 fill-amber-300/40" />
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base sm:text-lg tracking-tight leading-tight text-white flex items-center gap-1">
                   BIEN VIVRE <span className="text-amber-400">ENSEMBLE</span>
                 </span>
-                <span className="text-[10px] text-emerald-300/80 font-medium tracking-widest uppercase">
+                <span className="text-[10px] text-blue-300/80 font-medium tracking-widest uppercase">
                   {t.subTagline}
                 </span>
               </div>
             </div>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden md:flex items-center gap-1 bg-emerald-900/60 p-1.5 rounded-full border border-emerald-700/50">
+            <nav className="hidden md:flex items-center gap-1 bg-blue-900/60 p-1.5 rounded-full border border-blue-700/50">
               {[
                 { id: 'home', label: t.navHome },
                 { id: 'about', label: t.navAbout },
@@ -1319,7 +1331,7 @@ export default function App() {
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
                     activeTab === item.id 
                       ? 'bg-amber-400 text-slate-950 shadow-md font-bold' 
-                      : 'text-emerald-100 hover:text-white hover:bg-emerald-800/60'
+                      : 'text-blue-100 hover:text-white hover:bg-blue-800/60'
                   }`}
                 >
                   {item.label}
@@ -1337,7 +1349,7 @@ export default function App() {
                   className={`text-xs font-extrabold px-2.5 py-1.5 rounded-xl border flex items-center gap-1.5 transition ${
                     isLangMenuOpen
                       ? 'bg-amber-400 text-slate-950 border-amber-300 ring-2 ring-amber-400/30'
-                      : 'bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 border-emerald-700/50'
+                      : 'bg-blue-900/80 hover:bg-blue-800 text-blue-100 border-blue-700/50'
                   }`}
                   title="Sélectionnez la langue / Pona monoko / Chagua lugha"
                 >
@@ -1410,7 +1422,7 @@ export default function App() {
                   className={`flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-xl border transition-all ${
                     isProfileMenuOpen 
                       ? 'bg-amber-400 text-slate-950 border-amber-300 ring-2 ring-amber-400/40' 
-                      : 'bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 border-emerald-700/60'
+                      : 'bg-blue-900/80 hover:bg-blue-800 text-blue-100 border-blue-700/60'
                   }`}
                   title="Menu Mon Profil & Membre"
                 >
@@ -1418,7 +1430,7 @@ export default function App() {
                     <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-amber-400 to-amber-300 text-slate-950 flex items-center justify-center font-black text-xs shadow">
                       JM
                     </div>
-                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-emerald-950"></span>
+                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-blue-400 ring-2 ring-blue-950"></span>
                   </div>
                   <span className="hidden sm:inline text-xs font-bold">{userProfile.name.split(' ')[0]}</span>
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isProfileMenuOpen ? 'rotate-180' : ''}`} />
@@ -1440,7 +1452,7 @@ export default function App() {
                       </div>
                       <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400 font-mono">
                         <span>ID Membre:</span>
-                        <span className="font-bold text-emerald-400">{userProfile.memberId}</span>
+                        <span className="font-bold text-blue-400">{userProfile.memberId}</span>
                       </div>
                     </div>
 
@@ -1452,7 +1464,7 @@ export default function App() {
                         }}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 transition"
                       >
-                        <User className="w-4 h-4 text-emerald-400" />
+                        <User className="w-4 h-4 text-blue-400" />
                         <span>{t.profileMyProfile}</span>
                       </button>
 
@@ -1463,7 +1475,7 @@ export default function App() {
                         }}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 transition"
                       >
-                        <Activity className="w-4 h-4 text-emerald-400" />
+                        <Activity className="w-4 h-4 text-blue-400" />
                         <span>{t.profileHistory}</span>
                       </button>
 
@@ -1507,7 +1519,7 @@ export default function App() {
                           setIsProfileMenuOpen(false);
                           showToast(lang === 'FR' ? "🔒 Session sécurisée" : "🔒 Session secured");
                         }}
-                        className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[11px] font-bold text-slate-400 hover:text-rose-400 hover:bg-rose-950/30 transition"
+                        className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[11px] font-bold text-slate-400 hover:text-blue-400 hover:bg-blue-950/30 transition"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>{t.profileLogout}</span>
@@ -1529,11 +1541,11 @@ export default function App() {
             <div className="space-y-10 animate-in fade-in duration-300">
               
               {/* Hero Banner Section */}
-              <section className="relative bg-gradient-to-b from-emerald-950 via-emerald-900 to-slate-900 text-white pt-10 pb-16 px-6 rounded-b-[40px] shadow-2xl overflow-hidden border-b border-emerald-800/40">
+              <section className="relative bg-gradient-to-b from-blue-950 via-blue-900 to-slate-900 text-white pt-10 pb-16 px-6 rounded-b-[40px] shadow-2xl overflow-hidden border-b border-blue-800/40">
                 <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#f9a825_1px,transparent_1px)] [background-size:16px_16px]"></div>
                 
                 <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6">
-                  <div className="inline-flex items-center gap-2 bg-emerald-800/60 border border-emerald-700/60 px-4 py-1.5 rounded-full text-amber-300 text-xs font-semibold backdrop-blur-md">
+                  <div className="inline-flex items-center gap-2 bg-blue-800/60 border border-blue-700/60 px-4 py-1.5 rounded-full text-amber-300 text-xs font-semibold backdrop-blur-md">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>{lang === 'FR' ? "Ensemble pour l'autonomie et la dignité humaine" : "Together for autonomy and human dignity"}</span>
                   </div>
@@ -1545,7 +1557,7 @@ export default function App() {
                     </span>
                   </h1>
 
-                  <p className="text-sm sm:text-base text-emerald-100/90 max-w-2xl mx-auto leading-relaxed">
+                  <p className="text-sm sm:text-base text-blue-100/90 max-w-2xl mx-auto leading-relaxed">
                     {lang === 'FR' 
                       ? "La fondation Bien Vivre Ensemble agit au cœur de Kinshasa pour soutenir les familles démunies, les veuves et les orphelins grâce à des secours d'urgence et des formations d'autonomisation durable."
                       : "The Bien Vivre Ensemble foundation acts in Kinshasa to support vulnerable families, widows, and orphans through emergency relief and sustainable empowerment programs."}
@@ -1564,7 +1576,7 @@ export default function App() {
                     </button>
                     <button
                       onClick={() => setActiveTab('actions')}
-                      className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-900/70 hover:bg-emerald-800 text-emerald-100 border border-emerald-700/60 font-semibold text-sm flex items-center justify-center gap-2 backdrop-blur-sm transition"
+                      className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-blue-900/70 hover:bg-blue-800 text-blue-100 border border-blue-700/60 font-semibold text-sm flex items-center justify-center gap-2 backdrop-blur-sm transition"
                     >
                       <span>{lang === 'FR' ? 'Découvrir nos projets' : 'Discover Projects'}</span>
                       <ChevronRight className="w-4 h-4" />
@@ -1581,13 +1593,82 @@ export default function App() {
                   ].map((m, idx) => {
                     const IconComp = m.icon;
                     return (
-                      <div key={idx} className="bg-emerald-900/40 border border-emerald-800/60 rounded-2xl p-3.5 text-center backdrop-blur-md">
+                      <div key={idx} className="bg-blue-900/40 border border-blue-800/60 rounded-2xl p-3.5 text-center backdrop-blur-md">
                         <IconComp className="w-5 h-5 text-amber-400 mx-auto mb-1" />
                         <div className="text-xl font-black text-white tabular-nums">{m.value}</div>
-                        <div className="text-[11px] text-emerald-200/80 font-medium">{m.label}</div>
+                        <div className="text-[11px] text-blue-200/80 font-medium">{m.label}</div>
                       </div>
                     );
                   })}
+                </div>
+
+                {/* 🌟 CARROUSEL D'IMAGES AUTOMATIQUE DU TERRAIN */}
+                <div 
+                  className="mt-8 max-w-4xl mx-auto relative rounded-3xl overflow-hidden border border-blue-700/50 shadow-2xl group"
+                  onMouseEnter={() => setIsHeroHovered(true)}
+                  onMouseLeave={() => setIsHeroHovered(false)}
+                >
+                  <div className="relative h-72 sm:h-96 w-full">
+                    {currentGallery.map((photo, idx) => (
+                      <div
+                        key={photo.id}
+                        className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                          idx === heroCarouselIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                        }`}
+                      >
+                        <img 
+                          src={photo.image} 
+                          alt={photo.title}
+                          className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
+                          onError={handleImageError}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+                        <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-black text-amber-300 bg-amber-400/20 px-2.5 py-1 rounded-full border border-amber-400/30 uppercase tracking-widest">
+                              {photo.category} • Kinshasa
+                            </span>
+                            <h4 className="text-white font-extrabold text-base sm:text-lg drop-shadow-md">
+                              {photo.title}
+                            </h4>
+                            <p className="text-slate-300 text-xs line-clamp-1">
+                              {photo.description}
+                            </p>
+                          </div>
+                          <span className="text-xs font-mono font-bold text-slate-400 bg-slate-900/80 px-2.5 py-1 rounded-xl border border-slate-700">
+                            {idx + 1} / {currentGallery.length}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Carousel Controls */}
+                  <button
+                    onClick={() => setHeroCarouselIndex((heroCarouselIndex - 1 + currentGallery.length) % currentGallery.length)}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-950/80 hover:bg-blue-800 text-white flex items-center justify-center border border-blue-600/50 shadow-lg opacity-0 group-hover:opacity-100 transition-all"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    onClick={() => setHeroCarouselIndex((heroCarouselIndex + 1) % currentGallery.length)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-950/80 hover:bg-blue-800 text-white flex items-center justify-center border border-blue-600/50 shadow-lg opacity-0 group-hover:opacity-100 transition-all"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+
+                  {/* Indicators */}
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-slate-950/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-700/50">
+                    {currentGallery.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setHeroCarouselIndex(i)}
+                        className={`h-1.5 rounded-full transition-all ${
+                          i === heroCarouselIndex ? 'w-6 bg-amber-400' : 'w-1.5 bg-slate-500 hover:bg-slate-300'
+                        }`}
+                      ></button>
+                    ))}
+                  </div>
                 </div>
               </section>
 
@@ -1629,7 +1710,7 @@ export default function App() {
                       <span className="text-slate-300 font-semibold">{lang === 'FR' ? 'Repas chauds distribués' : 'Warm meals served'}</span>
                     </div>
                     <div className="p-3 bg-slate-800/60 rounded-xl border border-slate-700/50 space-y-1">
-                      <span className="block text-2xl font-black text-emerald-400 tabular-nums">{Math.floor(simulatedAmount / 15)}</span>
+                      <span className="block text-2xl font-black text-blue-400 tabular-nums">{Math.floor(simulatedAmount / 15)}</span>
                       <span className="text-slate-300 font-semibold">{lang === 'FR' ? 'Kits scolaires offerts' : 'School kits provided'}</span>
                     </div>
                     <div className="p-3 bg-slate-800/60 rounded-xl border border-slate-700/50 space-y-1">
@@ -1645,7 +1726,7 @@ export default function App() {
                       setSelectedCampaignId(null);
                       setIsDonateModalOpen(true);
                     }}
-                    className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-2xl font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg transition"
+                    className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-2xl font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg transition"
                   >
                     <span>
                       {lang === 'FR' ? `Faire un don de $${simulatedAmount} USD avec cet impact` : `Donate $${simulatedAmount} USD for this impact`}
@@ -1675,7 +1756,7 @@ export default function App() {
                       onClick={() => setIsCarouselPlaying(!isCarouselPlaying)}
                       className={`p-2 rounded-xl border transition text-xs flex items-center gap-1 ${
                         isCarouselPlaying 
-                          ? 'bg-emerald-950 border-emerald-700/60 text-emerald-300' 
+                          ? 'bg-blue-950 border-blue-700/60 text-blue-300' 
                           : 'bg-slate-800 border-slate-700 text-slate-400'
                       }`}
                       title={isCarouselPlaying ? 'Mettre en pause' : 'Reprendre le défilement'}
@@ -1702,8 +1783,8 @@ export default function App() {
                 {(() => {
                   const itemTestimonial = currentTestimonials[currentTestimonialIndex] || currentTestimonials[0];
                   return (
-                    <div className="relative bg-gradient-to-br from-slate-800 via-slate-800 to-emerald-950/80 rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl transition-all duration-300 overflow-hidden">
-                      <Quote className="absolute top-4 right-6 w-20 h-20 text-emerald-500/10 pointer-events-none" />
+                    <div className="relative bg-gradient-to-br from-slate-800 via-slate-800 to-blue-950/80 rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl transition-all duration-300 overflow-hidden">
+                      <Quote className="absolute top-4 right-6 w-20 h-20 text-blue-500/10 pointer-events-none" />
                       
                       <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start gap-6">
                         <div className="relative shrink-0">
@@ -1711,7 +1792,7 @@ export default function App() {
                             src={itemTestimonial.image} 
                             alt={itemTestimonial.name}
                             onError={handleImageError}
-                            className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover ring-4 ring-emerald-500/30 shadow-lg"
+                            className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover ring-4 ring-blue-500/30 shadow-lg"
                           />
                           <span className="absolute -bottom-2 -right-2 bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full shadow border border-amber-300">
                             {itemTestimonial.impactBadge}
@@ -1722,7 +1803,7 @@ export default function App() {
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
                               <h3 className="text-lg sm:text-xl font-black text-white">{itemTestimonial.name}, {itemTestimonial.age} ans</h3>
-                              <span className="text-xs text-emerald-300 font-semibold bg-emerald-900/60 px-2.5 py-0.5 rounded-full border border-emerald-700/50">
+                              <span className="text-xs text-blue-300 font-semibold bg-blue-900/60 px-2.5 py-0.5 rounded-full border border-blue-700/50">
                                 {itemTestimonial.location}
                               </span>
                             </div>
@@ -1781,7 +1862,7 @@ export default function App() {
                         incrementArticleView(article.id);
                         setSelectedArticle(article);
                       }}
-                      className="bg-slate-800/90 rounded-3xl overflow-hidden border border-slate-700/80 shadow-lg hover:border-emerald-500/60 transition-all cursor-pointer group flex flex-col justify-between"
+                      className="bg-slate-800/90 rounded-3xl overflow-hidden border border-slate-700/80 shadow-lg hover:border-blue-500/60 transition-all cursor-pointer group flex flex-col justify-between"
                     >
                       <div>
                         <div className="relative h-44 overflow-hidden bg-slate-950">
@@ -1791,7 +1872,7 @@ export default function App() {
                             onError={handleImageError}
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
                           />
-                          <span className="absolute top-3 left-3 bg-emerald-950/90 text-emerald-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-emerald-500/30">
+                          <span className="absolute top-3 left-3 bg-blue-950/90 text-blue-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-blue-500/30">
                             {article.category}
                           </span>
                           <span className="absolute top-3 right-3 bg-slate-950/80 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-700 flex items-center gap-1 backdrop-blur-sm">
@@ -1807,7 +1888,7 @@ export default function App() {
                               <span>{article.date}</span>
                             </span>
                             <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-emerald-400" />
+                              <Clock className="w-3 h-3 text-blue-400" />
                               <span>{article.readTime}</span>
                             </span>
                           </div>
@@ -1882,7 +1963,7 @@ export default function App() {
                           </div>
                           
                           <div className="p-5 space-y-3">
-                            <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">{c.category}</span>
+                            <span className="text-[11px] font-bold text-blue-400 uppercase tracking-wider">{c.category}</span>
                             <h3 className="font-extrabold text-white text-base leading-snug">{c.title}</h3>
                             <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">{c.desc}</p>
                           </div>
@@ -1892,7 +1973,7 @@ export default function App() {
                           <div className="space-y-1.5">
                             <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
                               <div 
-                                className="bg-gradient-to-r from-emerald-500 to-amber-400 h-full rounded-full transition-all duration-500"
+                                className="bg-gradient-to-r from-blue-500 to-amber-400 h-full rounded-full transition-all duration-500"
                                 style={{ width: `${percent}%` }}
                               ></div>
                             </div>
@@ -1931,7 +2012,7 @@ export default function App() {
 
               {/* Call to Action Banner */}
               <section className="px-6 max-w-4xl mx-auto">
-                <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 rounded-3xl p-6 border border-emerald-700/50 text-white text-center sm:text-left sm:flex items-center justify-between gap-6 shadow-xl">
+                <div className="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 rounded-3xl p-6 border border-blue-700/50 text-white text-center sm:text-left sm:flex items-center justify-between gap-6 shadow-xl">
                   <div className="space-y-2 max-w-md">
                     <span className="text-amber-400 font-bold text-xs uppercase tracking-wider">
                       {lang === 'FR' ? 'Rejoignez l\'aventure' : 'Join the cause'}
@@ -1939,7 +2020,7 @@ export default function App() {
                     <h3 className="text-xl font-black">
                       {lang === 'FR' ? 'Vous souhaitez devenir bénévole sur le terrain ?' : 'Want to become a volunteer on the field?'}
                     </h3>
-                    <p className="text-xs text-emerald-100/80">
+                    <p className="text-xs text-blue-100/80">
                       {lang === 'FR' ? 'Offrez votre temps, vos compétences ou vos idées pour accélérer l\'aide sociale à Kinshasa.' : 'Offer your time, skills, or ideas to accelerate social aid in Kinshasa.'}
                     </p>
                   </div>
@@ -1954,13 +2035,13 @@ export default function App() {
 
               {/* 📬 SECTION: INSCRIPTION NEWSLETTER EN BAS DE LA PAGE D'ACCUEIL */}
               <section className="px-6 max-w-4xl mx-auto pb-6">
-                <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950/90 rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl space-y-6 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950/90 rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl space-y-6 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
                   <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
                     
                     <div className="space-y-3 text-center md:text-left max-w-lg">
-                      <div className="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full border border-emerald-500/30 text-xs font-bold">
+                      <div className="inline-flex items-center gap-2 bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full border border-blue-500/30 text-xs font-bold">
                         <Mail className="w-3.5 h-3.5 text-amber-400" />
                         <span>{lang === 'FR' ? 'Alertes & Transparence' : 'Alerts & Transparency'}</span>
                       </div>
@@ -1977,7 +2058,7 @@ export default function App() {
 
                       <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs font-semibold text-slate-400 pt-1">
                         <span className="flex items-center gap-1.5">
-                          <CheckCircle className="w-4 h-4 text-emerald-400" />
+                          <CheckCircle className="w-4 h-4 text-blue-400" />
                           <span>{lang === 'FR' ? '1 bulletin par mois' : '1 monthly recap'}</span>
                         </span>
                         <span className="flex items-center gap-1.5">
@@ -2048,7 +2129,7 @@ export default function App() {
             <div className="px-6 py-8 max-w-4xl mx-auto space-y-10 animate-in fade-in duration-300">
               
               <div className="text-center space-y-3">
-                <span className="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-3.5 py-1 rounded-full border border-emerald-800">
+                <span className="text-xs font-bold uppercase tracking-widest text-blue-400 bg-blue-950/80 px-3.5 py-1 rounded-full border border-blue-800">
                   {lang === 'FR' ? 'Notre Histoire & Engagement' : 'Our Story & Purpose'}
                 </span>
                 <h1 className="text-2xl sm:text-4xl font-black text-white">
@@ -2064,8 +2145,8 @@ export default function App() {
               {/* Vision & Mission Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="bg-slate-800/80 p-6 rounded-3xl border border-slate-700/80 shadow-md space-y-3">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
-                    <Heart className="w-5 h-5 fill-emerald-400/30" />
+                  <div className="w-10 h-10 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30">
+                    <Heart className="w-5 h-5 fill-blue-400/30" />
                   </div>
                   <h3 className="text-lg font-extrabold text-white">
                     {lang === 'FR' ? 'Notre Vision' : 'Our Vision'}
@@ -2093,7 +2174,7 @@ export default function App() {
               </div>
 
               {/* Core Values Grid */}
-              <div className="bg-emerald-950/80 text-white rounded-3xl p-6 sm:p-8 space-y-6 border border-emerald-800/60 shadow-xl">
+              <div className="bg-blue-950/80 text-white rounded-3xl p-6 sm:p-8 space-y-6 border border-blue-800/60 shadow-xl">
                 <h3 className="text-xl font-black text-center text-white">
                   {lang === 'FR' ? 'Nos 4 Valeurs Fondatrices' : 'Our 4 Core Values'}
                 </h3>
@@ -2107,11 +2188,11 @@ export default function App() {
                   ].map((v, i) => {
                     const IconComp = v.icon;
                     return (
-                      <div key={i} className="bg-emerald-900/40 p-4 rounded-2xl border border-emerald-800/60 flex items-start gap-3">
+                      <div key={i} className="bg-blue-900/40 p-4 rounded-2xl border border-blue-800/60 flex items-start gap-3">
                         <IconComp className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                         <div>
                           <h4 className="font-bold text-sm text-amber-300">{v.title}</h4>
-                          <p className="text-xs text-emerald-100/80 mt-1">{v.desc}</p>
+                          <p className="text-xs text-blue-100/80 mt-1">{v.desc}</p>
                         </div>
                       </div>
                     );
@@ -2137,7 +2218,7 @@ export default function App() {
                         src={m.image} 
                         alt={m.name} 
                         onError={handleImageError}
-                        className="w-20 h-20 rounded-full mx-auto object-cover ring-4 ring-emerald-500/30" 
+                        className="w-20 h-20 rounded-full mx-auto object-cover ring-4 ring-blue-500/30" 
                       />
                       <div>
                         <h4 className="font-extrabold text-sm text-white">{m.name}</h4>
@@ -2158,7 +2239,7 @@ export default function App() {
                     {lang === 'FR' ? 'Moments Forts' : 'Photo Highlights'}
                   </span>
                   <h3 className="text-2xl font-black text-white flex items-center justify-center gap-2">
-                    <ImageIcon className="w-6 h-6 text-emerald-400" />
+                    <ImageIcon className="w-6 h-6 text-blue-400" />
                     <span>{t.galleryTitle}</span>
                   </h3>
                   <p className="text-xs text-slate-400 max-w-xl mx-auto">
@@ -2182,7 +2263,7 @@ export default function App() {
 
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent opacity-80 group-hover:opacity-90 transition-opacity flex flex-col justify-between p-4">
                         <div className="flex justify-between items-start">
-                          <span className="text-[10px] font-extrabold text-emerald-300 bg-emerald-950/90 px-2.5 py-1 rounded-full border border-emerald-500/30">
+                          <span className="text-[10px] font-extrabold text-blue-300 bg-blue-950/90 px-2.5 py-1 rounded-full border border-blue-500/30">
                             {photo.category}
                           </span>
                           <div className="w-8 h-8 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
@@ -2223,7 +2304,7 @@ export default function App() {
                   {currentPartners.map((p) => (
                     <div 
                       key={p.id} 
-                      className="bg-slate-800/80 rounded-2xl p-4 border border-slate-700/80 hover:border-emerald-500/50 shadow-md space-y-3 transition-all hover:-translate-y-0.5"
+                      className="bg-slate-800/80 rounded-2xl p-4 border border-slate-700/80 hover:border-blue-500/50 shadow-md space-y-3 transition-all hover:-translate-y-0.5"
                     >
                       <div className="flex items-center justify-between">
                         <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${p.gradient} flex items-center justify-center text-white font-black text-base shadow-md`}>
@@ -2236,7 +2317,7 @@ export default function App() {
 
                       <div>
                         <h4 className="font-extrabold text-sm text-white">{p.name}</h4>
-                        <span className="text-[10px] text-emerald-400 font-semibold">{p.category}</span>
+                        <span className="text-[10px] text-blue-400 font-semibold">{p.category}</span>
                         <p className="text-[11px] text-slate-300 leading-snug mt-1.5">
                           {p.contribution}
                         </p>
@@ -2256,7 +2337,7 @@ export default function App() {
                   </p>
                   <button
                     onClick={() => setActiveTab('contact')}
-                    className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition shadow"
+                    className="px-5 py-2.5 bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs rounded-xl transition shadow"
                   >
                     {lang === 'FR' ? 'Proposer un Partenariat RSE' : 'Propose a CSR Partnership'}
                   </button>
@@ -2347,7 +2428,7 @@ export default function App() {
                         onClick={() => setSelectedStatusFilter(st.id)}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap border ${
                           selectedStatusFilter === st.id 
-                            ? 'bg-emerald-600 border-emerald-500 text-white shadow font-extrabold ring-2 ring-emerald-500/30' 
+                            ? 'bg-blue-600 border-blue-500 text-white shadow font-extrabold ring-2 ring-blue-500/30' 
                             : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
                         }`}
                       >
@@ -2399,13 +2480,13 @@ export default function App() {
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                             />
                             
-                            <span className="absolute top-3 left-3 bg-slate-950/90 backdrop-blur-md text-emerald-300 text-[11px] font-bold px-3 py-1 rounded-full border border-emerald-500/30">
+                            <span className="absolute top-3 left-3 bg-slate-950/90 backdrop-blur-md text-blue-300 text-[11px] font-bold px-3 py-1 rounded-full border border-blue-500/30">
                               {c.location}
                             </span>
 
                             <span className={`absolute top-3 right-3 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase shadow border ${
                               c.status === 'En cours' ? 'bg-amber-400 text-slate-950 border-amber-300' :
-                              c.status === 'Terminé' ? 'bg-emerald-500 text-white border-emerald-400' :
+                              c.status === 'Terminé' ? 'bg-blue-500 text-white border-blue-400' :
                               'bg-purple-600 text-white border-purple-400'
                             }`}>
                               {c.status}
@@ -2419,8 +2500,8 @@ export default function App() {
                               }}
                               className={`absolute bottom-3 left-3 p-2.5 rounded-full border shadow-xl transition-all ${
                                 isFav 
-                                ? 'bg-rose-600 text-white border-rose-400 ring-2 ring-rose-400/50 scale-110' 
-                                : 'bg-slate-950/80 hover:bg-slate-900 text-slate-300 border-slate-700 hover:text-rose-400'
+                                ? 'bg-blue-600 text-white border-blue-400 ring-2 ring-blue-400/50 scale-110' 
+                                : 'bg-slate-950/80 hover:bg-slate-900 text-slate-300 border-slate-700 hover:text-blue-400'
                               }`}
                               title={isFav ? "Retirer des favoris" : "Ajouter aux favoris"}
                             >
@@ -2449,7 +2530,7 @@ export default function App() {
                           
                           <div className="p-5 space-y-3">
                             <div className="flex items-center justify-between">
-                              <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">{c.category}</span>
+                              <span className="text-[11px] font-bold text-blue-400 uppercase tracking-wider">{c.category}</span>
                               <span className="text-[10px] font-bold text-amber-300 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/20">
                                 {c.badge}
                               </span>
@@ -2465,7 +2546,7 @@ export default function App() {
                               </div>
                               <div className="flex justify-between font-semibold">
                                 <span className="text-slate-400">{t.campaignGoal} :</span>
-                                <span className="text-emerald-400 font-bold tabular-nums">${c.target} USD</span>
+                                <span className="text-blue-400 font-bold tabular-nums">${c.target} USD</span>
                               </div>
                             </div>
                           </div>
@@ -2474,7 +2555,7 @@ export default function App() {
                         <div className="p-5 pt-0 space-y-3">
                           <div className="space-y-1">
                             <div className="w-full bg-slate-700 h-2.5 rounded-full overflow-hidden">
-                              <div className="bg-emerald-500 h-full rounded-full transition-all duration-500" style={{ width: `${percent}%` }}></div>
+                              <div className="bg-blue-500 h-full rounded-full transition-all duration-500" style={{ width: `${percent}%` }}></div>
                             </div>
                             <div className="flex justify-between text-xs font-semibold text-slate-300 tabular-nums">
                               <span>{t.campaignRaised}: <strong>${c.raised} USD</strong></span>
@@ -2499,12 +2580,12 @@ export default function App() {
                               onClick={() => toggleFavoriteCampaign(c.id, c.title)}
                               className={`p-3 rounded-xl border transition ${
                                 isFav 
-                                  ? 'bg-rose-600/30 text-rose-300 border-rose-500/60' 
+                                  ? 'bg-blue-600/30 text-blue-300 border-blue-500/60' 
                                   : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border-slate-700'
                               }`}
                               title={isFav ? "Retirer des favoris" : "Ajouter aux favoris"}
                             >
-                              <Heart className={`w-4 h-4 ${isFav ? 'fill-current text-rose-400' : ''}`} />
+                              <Heart className={`w-4 h-4 ${isFav ? 'fill-current text-blue-400' : ''}`} />
                             </button>
                           </div>
                         </div>
@@ -2540,7 +2621,7 @@ export default function App() {
             <div className="px-6 py-8 max-w-4xl mx-auto space-y-10 animate-in fade-in duration-300">
               
               <div className="text-center space-y-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-3.5 py-1 rounded-full border border-emerald-800">
+                <span className="text-xs font-bold uppercase tracking-widest text-blue-400 bg-blue-950/80 px-3.5 py-1 rounded-full border border-blue-800">
                   {lang === 'FR' ? 'Transparence & Impact' : 'Transparency & Impact'}
                 </span>
                 <h1 className="text-2xl sm:text-4xl font-black text-white">
@@ -2554,7 +2635,7 @@ export default function App() {
               </div>
 
               {/* 1. SECTION: STATISTIQUES DE GÉNÉROSITÉ */}
-              <div className="bg-gradient-to-br from-slate-800 via-slate-800 to-emerald-950/80 rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl space-y-6">
+              <div className="bg-gradient-to-br from-slate-800 via-slate-800 to-blue-950/80 rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl space-y-6">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-3">
                     <div className="p-2.5 bg-amber-400/20 rounded-2xl text-amber-400 border border-amber-400/30">
@@ -2569,8 +2650,8 @@ export default function App() {
                       </p>
                     </div>
                   </div>
-                  <span className="text-xs font-extrabold text-emerald-400 bg-emerald-900/60 px-3 py-1 rounded-full border border-emerald-700/60 flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5 fill-emerald-400" />
+                  <span className="text-xs font-extrabold text-blue-400 bg-blue-900/60 px-3 py-1 rounded-full border border-blue-700/60 flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5 fill-blue-400" />
                     <span>Compteur Réel</span>
                   </span>
                 </div>
@@ -2587,8 +2668,8 @@ export default function App() {
                   </div>
 
                   <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-700/60 space-y-1 text-center">
-                    <DollarSign className="w-5 h-5 text-emerald-400 mx-auto" />
-                    <div className="text-2xl sm:text-3xl font-black text-emerald-400 tabular-nums">
+                    <DollarSign className="w-5 h-5 text-blue-400 mx-auto" />
+                    <div className="text-2xl sm:text-3xl font-black text-blue-400 tabular-nums">
                       ${animatedAmountUSD.toLocaleString()}
                     </div>
                     <div className="text-[11px] text-slate-300 font-semibold">
@@ -2607,8 +2688,8 @@ export default function App() {
                   </div>
 
                   <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-700/60 space-y-1 text-center">
-                    <Heart className="w-5 h-5 text-rose-400 mx-auto fill-rose-400/30" />
-                    <div className="text-2xl sm:text-3xl font-black text-rose-400 tabular-nums">
+                    <Heart className="w-5 h-5 text-blue-400 mx-auto fill-blue-400/30" />
+                    <div className="text-2xl sm:text-3xl font-black text-blue-400 tabular-nums">
                       {animatedMonthlyDonors}
                     </div>
                     <div className="text-[11px] text-slate-300 font-semibold">
@@ -2620,15 +2701,15 @@ export default function App() {
                 <div className="bg-slate-900/90 rounded-2xl p-4 border border-slate-800 space-y-3 overflow-hidden">
                   <div className="flex items-center justify-between text-xs text-slate-400 font-bold px-1">
                     <span className="flex items-center gap-2 text-amber-300">
-                      <Activity className="w-4 h-4 text-emerald-400 animate-pulse" />
+                      <Activity className="w-4 h-4 text-blue-400 animate-pulse" />
                       <span>{t.liveDonationsTitle}</span>
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] text-slate-400 italic hidden sm:inline">
                         {extra.mapHint ? '...' : ''}
                       </span>
-                      <span className="text-[10px] font-black text-emerald-400 bg-emerald-950 px-2.5 py-0.5 rounded-full border border-emerald-700/60 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                      <span className="text-[10px] font-black text-blue-400 bg-blue-950 px-2.5 py-0.5 rounded-full border border-blue-700/60 flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-ping"></span>
                         <span>{t.liveDonationsBadge}</span>
                       </span>
                     </div>
@@ -2665,7 +2746,7 @@ export default function App() {
                               <span>•</span>
                               <span className="text-slate-400">{ld.method}</span>
                               <span>•</span>
-                              <span className="text-emerald-400/90 font-semibold">{ld.time}</span>
+                              <span className="text-blue-400/90 font-semibold">{ld.time}</span>
                             </div>
                           </div>
                         </div>
@@ -2683,7 +2764,7 @@ export default function App() {
                       {extra.mapBadge}
                     </span>
                     <h3 className="text-xl sm:text-2xl font-black text-white mt-2 flex items-center gap-2">
-                      <Globe2 className="w-6 h-6 text-emerald-400" />
+                      <Globe2 className="w-6 h-6 text-blue-400" />
                       <span>{extra.mapTitle}</span>
                     </h3>
                     <p className="text-xs text-slate-400">
@@ -2692,7 +2773,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="relative w-full h-80 sm:h-96 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 border border-slate-700/80 overflow-hidden shadow-inner flex items-center justify-center">
+                <div className="relative w-full h-80 sm:h-96 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 border border-slate-700/80 overflow-hidden shadow-inner flex items-center justify-center">
                   <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:20px_20px]"></div>
                   
                   <svg className="absolute inset-0 w-full h-full opacity-20 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
@@ -2719,11 +2800,11 @@ export default function App() {
                         className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-20"
                       >
                         <div className={`absolute -inset-2 rounded-full animate-ping opacity-75 ${
-                          isSelected ? 'bg-amber-400' : 'bg-emerald-500'
+                          isSelected ? 'bg-amber-400' : 'bg-blue-500'
                         }`}></div>
 
                         <div className={`relative p-2 rounded-full shadow-xl transition-transform ${
-                          isSelected ? 'scale-125 bg-amber-400 text-slate-950 ring-4 ring-amber-300/40' : 'bg-emerald-600 text-white hover:scale-110'
+                          isSelected ? 'scale-125 bg-amber-400 text-slate-950 ring-4 ring-amber-300/40' : 'bg-blue-600 text-white hover:scale-110'
                         }`}>
                           <MapPin className="w-4 h-4" />
                         </div>
@@ -2746,7 +2827,7 @@ export default function App() {
                           <span>{activePoint.commune}</span>
                         </h4>
                       </div>
-                      <span className="text-[10px] font-bold text-emerald-400 bg-emerald-400/10 px-2.5 py-0.5 rounded-full border border-emerald-400/20">
+                      <span className="text-[10px] font-bold text-blue-400 bg-blue-400/10 px-2.5 py-0.5 rounded-full border border-blue-400/20">
                         {activePoint.badge}
                       </span>
                     </div>
@@ -2786,7 +2867,7 @@ export default function App() {
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-extrabold text-sm text-white">{pt.commune}</span>
-                          <span className="text-[9px] font-bold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full border border-emerald-400/20">
+                          <span className="text-[9px] font-bold text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded-full border border-blue-400/20">
                             {pt.badge}
                           </span>
                         </div>
@@ -2806,7 +2887,7 @@ export default function App() {
 
                 <div className="space-y-4">
                   {[
-                    { title: extra.financialDirect, percent: 85, color: 'bg-emerald-500' },
+                    { title: extra.financialDirect, percent: 85, color: 'bg-blue-500' },
                     { title: extra.financialLogistics, percent: 10, color: 'bg-amber-400' },
                     { title: extra.financialEmergency, percent: 5, color: 'bg-blue-400' }
                   ].map((item, idx) => (
@@ -2822,7 +2903,7 @@ export default function App() {
                   ))}
                 </div>
 
-                <div className="bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-900 p-6 rounded-2xl border-2 border-emerald-500/50 shadow-2xl space-y-5">
+                <div className="bg-gradient-to-br from-blue-950 via-slate-900 to-slate-900 p-6 rounded-2xl border-2 border-blue-500/50 shadow-2xl space-y-5">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5">
                       <div className="p-3 bg-amber-400/20 text-amber-400 rounded-2xl border border-amber-400/30 shrink-0">
@@ -2830,7 +2911,7 @@ export default function App() {
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-black uppercase text-emerald-400 bg-emerald-950 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+                          <span className="text-[10px] font-black uppercase text-blue-400 bg-blue-950 px-2.5 py-0.5 rounded-full border border-blue-500/30">
                             Document Certifié PDF
                           </span>
                           <span className="text-[10px] text-amber-300 font-bold">3,5 MB</span>
@@ -2864,7 +2945,7 @@ export default function App() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] font-semibold text-slate-300 pt-2 border-t border-slate-800">
                     <div className="flex items-center gap-2 bg-slate-950/60 p-2 rounded-xl border border-slate-800">
-                      <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <CheckCircle className="w-4 h-4 text-blue-400 shrink-0" />
                       <span>Audit financier 100% transparent</span>
                     </div>
                     <div className="flex items-center gap-2 bg-slate-950/60 p-2 rounded-xl border border-slate-800">
@@ -2880,7 +2961,7 @@ export default function App() {
                   <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
                     <button 
                       onClick={generateAnnualReportPDF}
-                      className="w-full sm:w-auto flex-1 py-3 px-6 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 transition hover:-translate-y-0.5"
+                      className="w-full sm:w-auto flex-1 py-3 px-6 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-extrabold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 transition hover:-translate-y-0.5"
                     >
                       <Download className="w-4 h-4" />
                       <span>{`${t.transparencyDownloadPdf} (${selectedReportYear})`}</span>
@@ -2906,7 +2987,7 @@ export default function App() {
             <div className="px-6 py-8 max-w-4xl mx-auto space-y-6 animate-in fade-in duration-300">
               
               <div className="text-center space-y-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-3.5 py-1 rounded-full border border-emerald-800">
+                <span className="text-xs font-bold uppercase tracking-widest text-blue-400 bg-blue-950/80 px-3.5 py-1 rounded-full border border-blue-800">
                   {lang === 'FR' ? 'Réponses Claires' : 'Clear Answers'}
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-black text-white">
@@ -2947,7 +3028,7 @@ export default function App() {
               </div>
 
               {/* --- SECTION: POSER UNE QUESTION SPÉCIFIQUE --- */}
-              <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950/80 rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl space-y-6 mt-10">
+              <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950/80 rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl space-y-6 mt-10">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-700/80 pb-5">
                   <div className="flex items-center gap-3">
                     <div className="p-3 bg-amber-400/20 text-amber-400 rounded-2xl border border-amber-400/30">
@@ -3058,7 +3139,7 @@ export default function App() {
                     </button>
 
                     <span className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-emerald-400" />
+                      <Clock className="w-3.5 h-3.5 text-blue-400" />
                       <span>{t.faqSubmittedSuccess.slice(0, 40)}...</span>
                     </span>
                   </div>
@@ -3080,7 +3161,7 @@ export default function App() {
                           <p className="text-slate-300 text-xs italic">"{q.question}"</p>
                           <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-900">
                             <span>Envoyée le {q.date}</span>
-                            <span className="text-emerald-400 font-bold flex items-center gap-1">
+                            <span className="text-blue-400 font-bold flex items-center gap-1">
                               <CheckCircle className="w-3 h-3" />
                               <span>Transmise au pôle support</span>
                             </span>
@@ -3100,7 +3181,7 @@ export default function App() {
             <div className="px-6 py-8 max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
               
               <div className="text-center space-y-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-3.5 py-1 rounded-full border border-emerald-800">
+                <span className="text-xs font-bold uppercase tracking-widest text-blue-400 bg-blue-950/80 px-3.5 py-1 rounded-full border border-blue-800">
                   {extra.contactBadge}
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-black text-white">
@@ -3113,7 +3194,7 @@ export default function App() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
-                <div className="bg-emerald-950 text-white rounded-3xl p-6 border border-emerald-800/80 space-y-6 flex flex-col justify-between shadow-xl">
+                <div className="bg-blue-950 text-white rounded-3xl p-6 border border-blue-800/80 space-y-6 flex flex-col justify-between shadow-xl">
                   <div className="space-y-5">
                     <h3 className="text-lg font-black text-amber-300">{extra.contactHeadquarters}</h3>
                     
@@ -3137,7 +3218,7 @@ export default function App() {
                     href="https://wa.me/243810000000"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-2xl flex items-center justify-center gap-2 transition shadow-lg"
+                    className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-2xl flex items-center justify-center gap-2 transition shadow-lg"
                   >
                     <MessageCircle className="w-4 h-4" />
                     <span>{extra.contactWhatsappBtn}</span>
@@ -3161,7 +3242,7 @@ export default function App() {
                       type="text" 
                       required 
                       placeholder="Ex: Patient Mukendi"
-                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
@@ -3171,13 +3252,13 @@ export default function App() {
                       type="text" 
                       required 
                       placeholder="Ex: patient@gmail.com ou +243..."
-                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div className="space-y-1">
                     <label className="text-xs font-bold text-slate-300">{extra.contactSubjectLabel}</label>
-                    <select className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <select className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                       <option>{extra.contactSubjectVolunteer}</option>
                       <option>{extra.contactSubjectCorporate}</option>
                       <option>{extra.contactSubjectInKind}</option>
@@ -3191,7 +3272,7 @@ export default function App() {
                       rows={3} 
                       required 
                       placeholder={extra.contactMessagePlaceholder}
-                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     ></textarea>
                   </div>
 
@@ -3246,7 +3327,7 @@ export default function App() {
           >
             <div className="relative">
               <Bot className="w-6 h-6 text-amber-300" />
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-slate-900 rounded-full animate-pulse"></span>
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-blue-400 border-2 border-slate-900 rounded-full animate-pulse"></span>
             </div>
             <span className="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs group-hover:ml-2 transition-all duration-300 text-xs font-black text-amber-300">
               Lisa Muska (IA)
@@ -3264,7 +3345,7 @@ export default function App() {
                     <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 to-amber-400 text-slate-950 flex items-center justify-center font-black shadow border border-purple-300/40">
                       <Bot className="w-6 h-6 text-slate-950" />
                     </div>
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 border-2 border-slate-900 rounded-full"></span>
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-blue-400 border-2 border-slate-900 rounded-full"></span>
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
@@ -3404,10 +3485,10 @@ export default function App() {
                   src={shareCampaignModal.image} 
                   alt={shareCampaignModal.title} 
                   onError={handleImageError}
-                  className="w-14 h-14 rounded-xl object-cover ring-2 ring-emerald-500/30 shrink-0" 
+                  className="w-14 h-14 rounded-xl object-cover ring-2 ring-blue-500/30 shrink-0" 
                 />
                 <div className="overflow-hidden">
-                  <span className="text-[10px] font-bold text-emerald-400 uppercase block">{shareCampaignModal.category} • {shareCampaignModal.location}</span>
+                  <span className="text-[10px] font-bold text-blue-400 uppercase block">{shareCampaignModal.category} • {shareCampaignModal.location}</span>
                   <h4 className="font-extrabold text-white text-xs leading-snug truncate">{shareCampaignModal.title}</h4>
                   <span className="text-[10px] text-slate-400 block truncate">{shareCampaignModal.beneficiaries}</span>
                 </div>
@@ -3420,7 +3501,7 @@ export default function App() {
                 <div className="grid grid-cols-2 gap-2 text-xs font-extrabold">
                   <button
                     onClick={() => handleSocialShare('whatsapp', shareCampaignModal.title, shareCampaignModal.desc)}
-                    className="p-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2 transition shadow"
+                    className="p-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center gap-2 transition shadow"
                   >
                     <MessageCircle className="w-4 h-4 fill-white/20" />
                     <span>WhatsApp</span>
@@ -3487,7 +3568,7 @@ export default function App() {
               
               <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-emerald-500/20 text-emerald-400 rounded-xl border border-emerald-500/30">
+                  <div className="p-2.5 bg-blue-500/20 text-blue-400 rounded-xl border border-blue-500/30">
                     <FileCheck className="w-6 h-6" />
                   </div>
                   <div>
@@ -3516,14 +3597,14 @@ export default function App() {
                 </div>
 
                 <div className="space-y-2">
-                  <h5 className="font-extrabold text-white text-sm text-emerald-400">1. Résumé Exécutif & Mot du Président</h5>
+                  <h5 className="font-extrabold text-white text-sm text-blue-400">1. Résumé Exécutif & Mot du Président</h5>
                   <p className="text-slate-300">
                     Au cours de l'exercice {selectedReportYear}, la Fondation Bien Vivre Ensemble a concentré ses efforts sur l'assistance directe aux populations vulnérables des districts de la Tshangu, Mont-Amba et Funa à Kinshasa. Grâce à une rigueur comptable absolue et au dévouement de nos bénévoles, 85% de chaque dollar reçu a été directement injecté dans les vivres d'urgence, la santé et l'apprentissage des métiers pour les mères de famille.
                   </p>
                 </div>
 
                 <div className="space-y-3">
-                  <h5 className="font-extrabold text-white text-sm text-emerald-400">2. Tableau de Performance Terrain</h5>
+                  <h5 className="font-extrabold text-white text-sm text-blue-400">2. Tableau de Performance Terrain</h5>
                   
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse border border-slate-800 text-[11px]">
@@ -3538,22 +3619,22 @@ export default function App() {
                         <tr>
                           <td className="p-2.5 font-semibold text-white">Vivres d'Urgence (Masina & Ndjili)</td>
                           <td className="p-2.5 text-slate-300">1,450+ Familles secourues</td>
-                          <td className="p-2.5 text-emerald-400 font-bold">100% Atteint</td>
+                          <td className="p-2.5 text-blue-400 font-bold">100% Atteint</td>
                         </tr>
                         <tr>
                           <td className="p-2.5 font-semibold text-white">Formation Couture (Mont-Ngafula)</td>
                           <td className="p-2.5 text-slate-300">120 Jeunes Femmes autonome</td>
-                          <td className="p-2.5 text-emerald-400 font-bold">100% Atteint</td>
+                          <td className="p-2.5 text-blue-400 font-bold">100% Atteint</td>
                         </tr>
                         <tr>
                           <td className="p-2.5 font-semibold text-white">Kits Scolaires (Kimbanseke)</td>
                           <td className="p-2.5 text-slate-300">500 Orphelins scolarisés</td>
-                          <td className="p-2.5 text-emerald-400 font-bold">100% Atteint</td>
+                          <td className="p-2.5 text-blue-400 font-bold">100% Atteint</td>
                         </tr>
                         <tr>
                           <td className="p-2.5 font-semibold text-white">Soins Médicaux Mobiles (Bumbu)</td>
                           <td className="p-2.5 text-slate-300">820 Consultations offertes</td>
-                          <td className="p-2.5 text-emerald-400 font-bold">100% Atteint</td>
+                          <td className="p-2.5 text-blue-400 font-bold">100% Atteint</td>
                         </tr>
                       </tbody>
                     </table>
@@ -3561,11 +3642,11 @@ export default function App() {
                 </div>
 
                 <div className="space-y-2">
-                  <h5 className="font-extrabold text-white text-sm text-emerald-400">3. Affectation des Ressources Financières</h5>
+                  <h5 className="font-extrabold text-white text-sm text-blue-400">3. Affectation des Ressources Financières</h5>
                   <div className="space-y-2 pt-1">
                     <div className="flex justify-between items-center text-xs">
                       <span>Actions Terrain Directes (85%) :</span>
-                      <strong className="text-emerald-400 font-mono">$121,125.00 USD</strong>
+                      <strong className="text-blue-400 font-mono">$121,125.00 USD</strong>
                     </div>
                     <div className="flex justify-between items-center text-xs">
                       <span>Logistique & Acheminement Kinshasa (10%) :</span>
@@ -3590,7 +3671,7 @@ export default function App() {
                     setIsAnnualReportModalOpen(false);
                     generateAnnualReportPDF();
                   }}
-                  className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-extrabold text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
                   <span>Télécharger le Rapport Complet (PDF)</span>
@@ -3666,7 +3747,7 @@ export default function App() {
                 <div className="space-y-5 animate-in fade-in duration-200">
                   <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
                     <h4 className="font-extrabold text-sm text-white flex items-center gap-2">
-                      <UserCheck className="w-4 h-4 text-emerald-400" />
+                      <UserCheck className="w-4 h-4 text-blue-400" />
                       <span>Informations Personnelles</span>
                     </h4>
 
@@ -3714,13 +3795,13 @@ export default function App() {
 
                     <div className="pt-2 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400">
                       <span>Membre depuis: <strong className="text-white">{userProfile.memberSince}</strong></span>
-                      <span>Statut: <strong className="text-emerald-400">Vérifié ✅</strong></span>
+                      <span>Statut: <strong className="text-blue-400">Vérifié ✅</strong></span>
                     </div>
                   </div>
 
                   <button
                     onClick={() => showToast(lang === 'FR' ? "💾 Profil mis à jour avec succès !" : "💾 Profile updated successfully!")}
-                    className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow transition"
+                    className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-xl shadow transition"
                   >
                     Enregistrer les modifications
                   </button>
@@ -3742,7 +3823,7 @@ export default function App() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-emerald-400 bg-emerald-950 px-3 py-1 rounded-full border border-emerald-700/60 tabular-nums">
+                      <span className="text-xs font-black text-blue-400 bg-blue-950 px-3 py-1 rounded-full border border-blue-700/60 tabular-nums">
                         Total : ${userProfile.totalDonatedUSD} USD
                       </span>
                     </div>
@@ -3759,7 +3840,7 @@ export default function App() {
                             <div className="flex items-center gap-2">
                               <span className="font-black text-white text-sm">{don.campaignTitle}</span>
                               <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
-                                don.status === 'Confirmé' ? 'bg-emerald-950 text-emerald-400 border-emerald-700/60' :
+                                don.status === 'Confirmé' ? 'bg-blue-950 text-blue-400 border-blue-700/60' :
                                 don.status === 'Reçu certifié' ? 'bg-blue-950 text-blue-400 border-blue-700/60' :
                                 'bg-amber-950 text-amber-400 border-amber-700/60'
                               }`}>
@@ -3827,10 +3908,10 @@ export default function App() {
                     <p className="text-xs text-slate-400">Présentez cette carte lors des événements & distributions de la fondation</p>
                   </div>
 
-                  <div className="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 rounded-3xl p-6 sm:p-7 border-2 border-amber-400/60 shadow-2xl overflow-hidden space-y-6 text-white">
+                  <div className="relative bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 rounded-3xl p-6 sm:p-7 border-2 border-amber-400/60 shadow-2xl overflow-hidden space-y-6 text-white">
                     <div className="absolute top-0 right-0 w-48 h-48 bg-amber-400/10 rounded-full blur-2xl pointer-events-none"></div>
 
-                    <div className="flex items-center justify-between border-b border-emerald-800/80 pb-4">
+                    <div className="flex items-center justify-between border-b border-blue-800/80 pb-4">
                       <div className="flex items-center gap-2.5">
                         <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shadow">
                           <Heart className="w-5 h-5 fill-slate-950" />
@@ -3842,7 +3923,7 @@ export default function App() {
                           </span>
                         </div>
                       </div>
-                      <span className="text-[10px] font-black bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full border border-emerald-500/40">
+                      <span className="text-[10px] font-black bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full border border-blue-500/40">
                         ACTIF 2026
                       </span>
                     </div>
@@ -3865,7 +3946,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-emerald-800/80 flex items-center justify-between text-[11px] text-emerald-200/90 font-mono">
+                    <div className="pt-4 border-t border-blue-800/80 flex items-center justify-between text-[11px] text-blue-200/90 font-mono">
                       <span>ID: <strong className="text-amber-300">{userProfile.memberId}</strong></span>
                       <span>Adhésion: <strong>{userProfile.memberSince}</strong></span>
                       <span className="text-amber-400 font-bold">{userProfile.impactBadge}</span>
@@ -3875,7 +3956,7 @@ export default function App() {
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       onClick={() => showToast(lang === 'FR' ? "📥 Carte de membre téléchargée en haute résolution !" : "📥 Member card downloaded!")}
-                      className="py-3 bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 transition"
+                      className="py-3 bg-blue-700 hover:bg-blue-600 text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 transition"
                     >
                       <Download className="w-4 h-4" />
                       <span>{t.profileDownloadCard}</span>
@@ -3896,8 +3977,8 @@ export default function App() {
                 <div className="space-y-5 animate-in fade-in duration-200">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center space-y-1">
-                      <DollarSign className="w-5 h-5 text-emerald-400 mx-auto" />
-                      <div className="text-2xl font-black text-emerald-400 tabular-nums">${userProfile.totalDonatedUSD} USD</div>
+                      <DollarSign className="w-5 h-5 text-blue-400 mx-auto" />
+                      <div className="text-2xl font-black text-blue-400 tabular-nums">${userProfile.totalDonatedUSD} USD</div>
                       <div className="text-[11px] text-slate-400 font-semibold">Total Contribué</div>
                     </div>
 
@@ -3930,8 +4011,8 @@ export default function App() {
                             <span className="text-[10px] text-slate-400">{item.date}</span>
                           </div>
                           <div className="text-right">
-                            <span className="font-extrabold text-emerald-400 tabular-nums">+${item.amount} USD</span>
-                            <span className="text-[10px] text-emerald-400 block font-semibold">✅ {item.status}</span>
+                            <span className="font-extrabold text-blue-400 tabular-nums">+${item.amount} USD</span>
+                            <span className="text-[10px] text-blue-400 block font-semibold">✅ {item.status}</span>
                           </div>
                         </div>
                       ))}
@@ -4010,7 +4091,7 @@ export default function App() {
             <div className="bg-slate-900 text-white w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto border border-slate-800">
               
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <span className="text-xs font-bold text-emerald-400 bg-emerald-950/90 px-3 py-1 rounded-full border border-emerald-500/30">
+                <span className="text-xs font-bold text-blue-400 bg-blue-950/90 px-3 py-1 rounded-full border border-blue-500/30">
                   {selectedArticle.category}
                 </span>
                 <button 
@@ -4033,12 +4114,12 @@ export default function App() {
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+                    <Calendar className="w-3.5 h-3.5 text-blue-400" />
                     <span>{selectedArticle.date}</span>
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-rose-400" />
+                    <MapPin className="w-3.5 h-3.5 text-blue-400" />
                     <span>{selectedArticle.location}</span>
                   </span>
                 </div>
@@ -4070,7 +4151,7 @@ export default function App() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-extrabold">
                   <button
                     onClick={() => handleSocialShare('whatsapp', selectedArticle.title, selectedArticle.excerpt)}
-                    className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2 transition"
+                    className="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center gap-2 transition"
                   >
                     <MessageCircle className="w-3.5 h-3.5 fill-white/20" />
                     <span>WhatsApp</span>
@@ -4206,7 +4287,7 @@ export default function App() {
                       <h3 className="font-extrabold text-white text-base sm:text-lg">
                         {photo.title}
                       </h3>
-                      <span className="text-xs font-semibold text-emerald-400 bg-emerald-950 px-2.5 py-0.5 rounded-full border border-emerald-800">
+                      <span className="text-xs font-semibold text-blue-400 bg-blue-950 px-2.5 py-0.5 rounded-full border border-blue-800">
                         {photo.location} • {photo.date}
                       </span>
                     </div>
@@ -4228,8 +4309,8 @@ export default function App() {
               
               <div className="flex items-center justify-between border-b border-slate-800 pb-3.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 bg-emerald-500/20 rounded-xl text-emerald-400 border border-emerald-500/30">
-                    <Heart className="w-5 h-5 fill-emerald-400" />
+                  <div className="p-2 bg-blue-500/20 rounded-xl text-blue-400 border border-blue-500/30">
+                    <Heart className="w-5 h-5 fill-blue-400" />
                   </div>
                   <div>
                     <h3 className="font-extrabold text-white text-base">
@@ -4258,7 +4339,7 @@ export default function App() {
                     <select
                       value={selectedCampaignId || ''}
                       onChange={(e) => setSelectedCampaignId(e.target.value ? Number(e.target.value) : null)}
-                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="">{extra.donationGeneralFund}</option>
                       {currentCampaigns.map(c => (
@@ -4304,7 +4385,7 @@ export default function App() {
                             }}
                             className={`py-2.5 rounded-xl border text-xs font-black transition tabular-nums ${
                               donationAmount === amt && !customAmount
-                                ? 'bg-emerald-600 text-white border-emerald-500 shadow'
+                                ? 'bg-blue-600 text-white border-blue-500 shadow'
                                 : 'border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800'
                             }`}
                           >
@@ -4318,7 +4399,7 @@ export default function App() {
                         placeholder={extra.donationCustomAmountPlaceholder}
                         value={customAmount}
                         onChange={(e) => setCustomAmount(e.target.value)}
-                        className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 mt-2"
+                        className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 mt-2"
                       />
                     </div>
                   )}
@@ -4364,7 +4445,7 @@ export default function App() {
                             onClick={() => setMobileOperator(op)}
                             className={`py-1.5 text-[11px] font-bold rounded-lg border transition ${
                               mobileOperator === op 
-                                ? 'bg-emerald-600 text-white border-emerald-500' 
+                                ? 'bg-blue-600 text-white border-blue-500' 
                                 : 'bg-slate-900 border-slate-800 text-slate-400'
                             }`}
                           >
@@ -4382,7 +4463,7 @@ export default function App() {
                       placeholder={extra.donationNamePlaceholder}
                       value={donorName}
                       onChange={(e) => setDonorName(e.target.value)}
-                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <input
                       type="tel"
@@ -4390,7 +4471,7 @@ export default function App() {
                       placeholder={paymentMethod === 'mpesa' ? "Téléphone Mobile Money (ex: +243 81...)" : "Numéro de Téléphone / WhatsApp"}
                       value={donorPhone}
                       onChange={(e) => setDonorPhone(e.target.value)}
-                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
@@ -4407,13 +4488,13 @@ export default function App() {
                   </button>
 
                   <p className="text-[10px] text-slate-400 text-center flex items-center justify-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
                     <span>Transaction 100% sécurisée & rapportée</span>
                   </p>
                 </form>
               ) : (
                 <div className="text-center py-4 space-y-5 animate-in zoom-in-95 duration-200">
-                  <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto text-emerald-400 border border-emerald-500/40">
+                  <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto text-blue-400 border border-blue-500/40">
                     <CheckCircle className="w-10 h-10" />
                   </div>
 
@@ -4439,7 +4520,7 @@ export default function App() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Bénéficiaire :</span>
-                      <span className="font-bold text-emerald-400">
+                      <span className="font-bold text-blue-400">
                         {selectedCampaignId 
                           ? (currentCampaigns.find(c => c.id === selectedCampaignId)?.title || "Projet")
                           : extra.donationGeneralFund}
@@ -4451,7 +4532,7 @@ export default function App() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Statut :</span>
-                      <span className="font-bold text-emerald-400 flex items-center gap-1">
+                      <span className="font-bold text-blue-400 flex items-center gap-1">
                         <Check className="w-3 h-3" />
                         <span>Validé</span>
                       </span>
@@ -4461,7 +4542,7 @@ export default function App() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => showToast(extra.receiptSentWhatsApp)}
-                      className="flex-1 py-3 bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl transition"
+                      className="flex-1 py-3 bg-blue-800 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl transition"
                     >
                       {extra.donationSendWhatsApp}
                     </button>
