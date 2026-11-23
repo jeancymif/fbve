@@ -1,10 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bien Vivre Ensemble - Fondation Caritative</title>
     <meta name="description" content="Plateforme web officielle de la Fondation Bien Vivre Ensemble à Kinshasa - Secours d'urgence, autonomisation des femmes & éducation des orphelins." />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="BVE Kinshasa" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <meta property="og:title" content="Bien Vivre Ensemble - Fondation Caritative" />
     <meta property="og:description" content="Plateforme web officielle de la Fondation Bien Vivre Ensemble à Kinshasa - Secours d'urgence, autonomisation des femmes & éducation des orphelins." />
     <meta property="og:type" content="website" />
@@ -33,6 +41,18 @@
         "availableLanguage": ["French", "English"]
       }
     }
+    </script>
+    <script>
+      window.__deferredPWAPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__deferredPWAPrompt = e;
+        window.dispatchEvent(new Event('bve-pwa-prompt-ready'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__deferredPWAPrompt = null;
+        window.dispatchEvent(new Event('bve-pwa-installed'));
+      });
     </script>
   </head>
   <body>

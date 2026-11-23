@@ -13,6 +13,14 @@ import {
   TRANSLATED_PARTNERS, 
   TRANSLATED_FAQS 
 } from './translations';
+import { PWAInstallButton } from './PWAInstallButton';
+import { useOnlineStatus } from './useOnlineStatus';
+import { 
+  AdminDashboard, 
+  AdminCampaign, 
+  AdminEmergencyAlert 
+} from './AdminDashboard';
+import { callSecureProxy } from './lib/apiProxy';
 import { 
   Heart, 
   Home, 
@@ -583,8 +591,11 @@ export default function App() {
   const langMenuRef = useRef<HTMLDivElement>(null);
   const chatbotRef = useRef<HTMLDivElement>(null);
 
-  // Navigation State
-  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'actions' | 'transparency' | 'faq' | 'contact' | 'profil' | 'historique' | 'carte' | 'stats' | 'reglages'>('home');
+  // Online Connectivity Status for PWA
+  const isOnline = useOnlineStatus();
+
+  // Navigation State (including dedicated Admin Page)
+  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'actions' | 'transparency' | 'faq' | 'contact' | 'profil' | 'historique' | 'carte' | 'stats' | 'reglages' | 'admin'>('home');
 
   // Profile Menu Dropdown State
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -675,6 +686,41 @@ export default function App() {
       status: 'Reçu certifié'
     }
   ]);
+
+  // Admin session token held strictly in React memory (never persisted in localStorage)
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+
+  // Public Campaigns State (synced from secure /api/site-data endpoint)
+  const [campaignsList, setCampaignsList] = useState<AdminCampaign[]>(CAMPAIGNS);
+
+  // Public Emergency Alert Banner (synced from secure /api/site-data endpoint)
+  const [emergencyAlert, setEmergencyAlert] = useState<AdminEmergencyAlert>({
+    active: true,
+    text: "🚨 URGENCE NDJILI & MASINA : Inondations récentes — Distribution de vivres et eau potable en cours. Votre soutien sauve des vies !",
+    badge: "URGENCE KINSHASA",
+    updatedAt: "Aujourd'hui"
+  });
+
+  // Load sanitized public data through server-side proxy wrapper on mount (graceful static fallback on GitHub Pages)
+  useEffect(() => {
+    let active = true;
+    callSecureProxy<{ campaigns?: AdminCampaign[]; emergencyAlert?: AdminEmergencyAlert }>('site-data')
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.campaigns)) {
+          setCampaignsList(data.campaigns);
+        }
+        if (data.emergencyAlert) {
+          setEmergencyAlert(data.emergencyAlert);
+        }
+      })
+      .catch(() => {
+        // Static-only hosting fallback uses built-in default public data
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Donation Modal State
   const [isDonateModalOpen, setIsDonateModalOpen] = useState(false);
@@ -768,7 +814,7 @@ export default function App() {
   // Dynamic Translated Cards & Content across all pages
   const currentCampaigns: Campaign[] = useMemo(() => {
     const list = TRANSLATED_CAMPAIGNS[lang] || TRANSLATED_CAMPAIGNS.FR;
-    return CAMPAIGNS.map(orig => {
+    return campaignsList.map(orig => {
       const trans = list.find(item => item.id === orig.id);
       return {
         ...orig,
@@ -782,7 +828,7 @@ export default function App() {
         views: campaignViews[orig.id] ?? orig.views
       };
     });
-  }, [lang, campaignViews]);
+  }, [lang, campaignViews, campaignsList]);
 
   const currentNews: NewsArticle[] = useMemo(() => {
     const list = TRANSLATED_NEWS[lang] || TRANSLATED_NEWS.FR;
@@ -941,20 +987,12 @@ export default function App() {
     setIsChatbotTyping(true);
 
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const data = await callSecureProxy<{ reply?: string }>('chat', {
+        payload: {
           message: messageToSend.trim(),
-          history: chatMessages
-        })
+          history: chatMessages,
+        },
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-
-      const data = await response.json();
       const lisaMsg = {
         sender: 'lisa' as const,
         text: data.reply || getLocalLisaClientReply(messageToSend),
@@ -1040,6 +1078,17 @@ export default function App() {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
+  // Safe external link navigation without window.open
+  const openExternalShareUrl = (shareUrl: string) => {
+    const anchor = document.createElement('a');
+    anchor.href = shareUrl;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+  };
+
   // UNIVERSAL SOCIAL SHARE HANDLER FOR WHATSAPP, FACEBOOK, TWITTER/X, LINKEDIN, INSTAGRAM, TIKTOK
   const handleSocialShare = (
     platform: 'whatsapp' | 'facebook' | 'twitter' | 'linkedin' | 'instagram' | 'tiktok' | 'copy',
@@ -1051,27 +1100,27 @@ export default function App() {
 
     switch (platform) {
       case 'whatsapp':
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullText + '\n' + url)}`, '_blank');
+        openExternalShareUrl(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullText + '\n' + url)}`);
         break;
       case 'facebook':
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(fullText)}`, '_blank');
+        openExternalShareUrl(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(fullText)}`);
         break;
       case 'twitter':
-        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(fullText)}&url=${encodeURIComponent(url)}`, '_blank');
+        openExternalShareUrl(`https://twitter.com/intent/tweet?text=${encodeURIComponent(fullText)}&url=${encodeURIComponent(url)}`);
         break;
       case 'linkedin':
-        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank');
+        openExternalShareUrl(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`);
         break;
       case 'instagram':
-        navigator.clipboard.writeText(`${fullText}\n${url}`);
+        navigator.clipboard?.writeText(`${fullText}\n${url}`);
         showToast(lang === 'FR' ? "📸 Lien copié ! Collez-le dans votre Story ou Bio Instagram." : "📸 Link copied for Instagram!");
         break;
       case 'tiktok':
-        navigator.clipboard.writeText(`${fullText}\n${url}`);
+        navigator.clipboard?.writeText(`${fullText}\n${url}`);
         showToast(lang === 'FR' ? "🎵 Lien copié ! Collez-le dans votre vidéo ou profil TikTok." : "🎵 Link copied for TikTok!");
         break;
       case 'copy':
-        navigator.clipboard.writeText(`${fullText}\n${url}`);
+        navigator.clipboard?.writeText(`${fullText}\n${url}`);
         showToast(lang === 'FR' ? "🔗 Lien de partage copié dans le presse-papier !" : "🔗 Link copied to clipboard!");
         break;
     }
@@ -1220,37 +1269,83 @@ export default function App() {
     }
   };
 
-  // Handle Donation Submission
-  const handleDonationSubmit = (e: React.FormEvent) => {
+  // Handle Donation Submission (persists securely via /api/donations with static fallback)
+  const handleDonationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const finalAmount = customAmount ? parseFloat(customAmount) : donationAmount;
-    if (paymentMethod !== 'nature' && (!finalAmount || finalAmount <= 0)) {
-      alert(lang === 'FR' ? "Veuillez sélectionner ou entrer un montant valide." : "Please select or enter a valid amount.");
+    if (paymentMethod !== 'nature' && (!finalAmount || !Number.isFinite(finalAmount) || finalAmount <= 0)) {
+      showToast(lang === 'FR' ? "Veuillez sélectionner ou entrer un montant valide." : "Please select or enter a valid amount.");
       return;
     }
-    const randomTx = 'BVE-' + Math.floor(100000 + Math.random() * 900000);
-    setReceiptTxId(randomTx);
+
+    const methodLabel =
+      paymentMethod === 'mpesa'
+        ? `${mobileOperator} Mobile Money`
+        : paymentMethod === 'card'
+        ? 'Carte Visa/Mastercard'
+        : 'Don en Nature';
+
+    const targetCampaignName = selectedCampaignId
+      ? campaignsList.find((c) => c.id === selectedCampaignId)?.title || "Fonds Général D'Urgence"
+      : "Fonds Général D'Urgence";
+
+    let confirmedTxId = 'BVE-' + Math.floor(100000 + Math.random() * 900000);
+    let confirmedDate = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+    let serverSynced = false;
+
+    try {
+      const data = await callSecureProxy<{
+        receipt?: { txId?: string; date?: string };
+        campaigns?: AdminCampaign[];
+      }>('donations', {
+        payload: {
+          donorName: donorName.trim() || userProfile.name,
+          email: userProfile.email,
+          phone: donorPhone.trim() || userProfile.phone,
+          amountUSD: finalAmount || 0,
+          paymentMethod: methodLabel,
+          operator: paymentMethod === 'mpesa' ? mobileOperator : undefined,
+          campaignId: selectedCampaignId,
+        },
+      });
+      if (data?.receipt?.txId) {
+        confirmedTxId = data.receipt.txId;
+        confirmedDate = data.receipt.date || confirmedDate;
+      }
+      if (Array.isArray(data?.campaigns)) {
+        setCampaignsList(data.campaigns);
+        serverSynced = true;
+      }
+    } catch {
+      // Graceful fallback for static-only hosting
+    }
+
+    setReceiptTxId(confirmedTxId);
     setDonationSuccess(true);
-    
-    // Record donation transaction item
+
     const newDonationItem = {
       id: String(Date.now()),
-      txId: randomTx,
-      date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }),
+      txId: confirmedTxId,
+      date: confirmedDate,
       amountUSD: finalAmount || 0,
-      paymentMethod: paymentMethod === 'mpesa' ? `${mobileOperator} Mobile Money` : paymentMethod === 'card' ? 'Carte Visa/Mastercard' : 'Don en Nature',
+      paymentMethod: methodLabel,
       operator: paymentMethod === 'mpesa' ? mobileOperator : undefined,
-      campaignTitle: selectedCampaignId ? (CAMPAIGNS.find(c => c.id === selectedCampaignId)?.title || "Fonds Général D'Urgence") : "Fonds Général D'Urgence",
-      status: 'Confirmé' as const
+      campaignTitle: targetCampaignName,
+      status: 'Confirmé' as const,
     };
 
-    setUserDonations(prev => [newDonationItem, ...prev]);
+    setUserDonations((prev) => [newDonationItem, ...prev]);
 
-    // Update user stats
-    setUserProfile(prev => ({
+    if (!serverSynced && selectedCampaignId && finalAmount) {
+      setCampaignsList((prev) =>
+        prev.map((c) => (c.id === selectedCampaignId ? { ...c, raised: c.raised + finalAmount } : c))
+      );
+    }
+
+    setUserProfile((prev) => ({
       ...prev,
       totalDonatedUSD: prev.totalDonatedUSD + (finalAmount || 0),
-      projectsSupportedCount: prev.projectsSupportedCount + 1
+      projectsSupportedCount: prev.projectsSupportedCount + 1,
     }));
   };
 
@@ -1268,7 +1363,7 @@ export default function App() {
 
   // Filtered campaigns list with search query, category, status filter & favorites
   const filteredCampaigns = currentCampaigns.filter((c) => {
-    const orig = CAMPAIGNS.find(origItem => origItem.id === c.id);
+    const orig = campaignsList.find(origItem => origItem.id === c.id);
     const matchesCategory = selectedCategoryFilter === 'Toutes' || 
       c.category === selectedCategoryFilter || 
       (orig && orig.category === selectedCategoryFilter);
@@ -1591,6 +1686,37 @@ export default function App() {
         </div>
       )}
 
+      {/* Offline Connectivity Notification for PWA */}
+      {!isOnline && (
+        <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2.5 rounded-2xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-2xl border border-amber-300 animate-pulse">
+          <span className="h-2.5 w-2.5 rounded-full bg-slate-950" />
+          <span>Mode Hors-Ligne — Données et reçus enregistrés localement.</span>
+        </div>
+      )}
+
+      {/* --- EMERGENCY ALERT BANNER (ACTIVÉE EN DIRECT DEPUIS L'ADMINISTRATION) --- */}
+      {emergencyAlert.active && (
+        <div className="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 text-white px-4 py-2 text-xs font-medium border-b border-blue-500/30 shadow-md">
+          <div className="max-w-6xl mx-auto w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2 overflow-hidden">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 shrink-0 animate-pulse">
+                {emergencyAlert.badge || 'URGENCE KINSHASA'}
+              </span>
+              <span className="truncate text-xs font-medium">{emergencyAlert.text}</span>
+            </div>
+            <button
+              onClick={() => {
+                setSelectedCampaignId(null);
+                setIsDonateModalOpen(true);
+              }}
+              className="shrink-0 px-3 py-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] rounded-lg shadow transition self-start sm:self-auto cursor-pointer"
+            >
+              Soutenir l'urgence →
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* --- MAIN APPLICATION FULL SCREEN CONTAINER --- */}
       <div className="w-full min-h-screen bg-slate-900 shadow-2xl overflow-hidden flex flex-col relative">
         
@@ -1638,6 +1764,20 @@ export default function App() {
                   {item.label}
                 </button>
               ))}
+
+              {/* Admin Portal Nav Button */}
+              <button
+                onClick={() => setActiveTab('admin')}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                  activeTab === 'admin' 
+                    ? 'bg-amber-400 text-slate-950 shadow-md font-bold' 
+                    : 'text-amber-300 hover:text-white hover:bg-blue-800/60'
+                }`}
+                title="Accéder au panneau d'administration"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Admin</span>
+              </button>
             </nav>
 
             {/* Header Right Actions */}
@@ -1703,6 +1843,14 @@ export default function App() {
                     </div>
                   </div>
                 )}
+              </div>
+
+              {/* 📲 PWA Download & Install Button */}
+              <div className="hidden sm:block">
+                <PWAInstallButton variant="primary" />
+              </div>
+              <div className="sm:hidden">
+                <PWAInstallButton variant="compact" />
               </div>
 
               <button
@@ -1812,6 +1960,18 @@ export default function App() {
                         <Settings className="w-4 h-4 text-purple-400" />
                         <span>{t.profileSettings}</span>
                       </button>
+
+                      {/* Espace Administrateur Link */}
+                      <button
+                        onClick={() => {
+                          setIsProfileMenuOpen(false);
+                          setActiveTab('admin');
+                        }}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-amber-300 hover:text-white hover:bg-slate-800 transition border border-amber-400/20 bg-amber-400/5 mt-1"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-amber-400" />
+                        <span>Espace Administrateur</span>
+                      </button>
                     </div>
 
                     <div className="pt-2 mt-2 border-t border-slate-800">
@@ -1839,6 +1999,21 @@ export default function App() {
 
           {/* PROFILE PAGES */}
           {['profil', 'historique', 'carte', 'stats', 'reglages'].includes(activeTab) && renderProfilePage()}
+
+          {/* REAL ADMINISTRATOR DASHBOARD PAGE */}
+          {activeTab === 'admin' && (
+            <div className="max-w-6xl mx-auto px-4 py-8">
+              <AdminDashboard
+                authToken={adminToken}
+                onAuthTokenChange={setAdminToken}
+                campaigns={campaignsList}
+                onUpdateCampaigns={setCampaignsList}
+                emergencyAlert={emergencyAlert}
+                onUpdateEmergencyAlert={setEmergencyAlert}
+                onClose={() => setActiveTab('home')}
+              />
+            </div>
+          )}
 
           {/* TAB 1: HOME PAGE */}
           {activeTab === 'home' && (
@@ -3530,8 +3705,29 @@ export default function App() {
                 </div>
 
                 <form 
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
+                    const form = e.currentTarget;
+                    const formData = new FormData(form);
+                    const name = ((formData.get('name') as string) || '').trim();
+                    const contact = ((formData.get('contact') as string) || '').trim();
+                    const subject = ((formData.get('subject') as string) || 'Bénévolat').trim();
+                    const message = ((formData.get('message') as string) || '').trim();
+
+                    if (!name || !contact || !message) {
+                      showToast(lang === 'FR' ? 'Veuillez remplir tous les champs requis.' : 'Please complete all required fields.');
+                      return;
+                    }
+
+                    try {
+                      await callSecureProxy('volunteers', {
+                        payload: { name, contact, subject, message },
+                      });
+                    } catch {
+                      // Graceful fallback on static hosting
+                    }
+
+                    form.reset();
                     showToast(extra.contactToastSuccess);
                   }}
                   className="bg-slate-800/90 p-6 rounded-3xl border border-slate-700/80 shadow-xl space-y-4"
@@ -3543,6 +3739,7 @@ export default function App() {
                   <div className="space-y-1">
                     <label className="text-xs font-bold text-slate-300">{extra.contactNameLabel}</label>
                     <input 
+                      name="name"
                       type="text" 
                       required 
                       placeholder="Ex: Patient Mukendi"
@@ -3553,6 +3750,7 @@ export default function App() {
                   <div className="space-y-1">
                     <label className="text-xs font-bold text-slate-300">{extra.contactContactLabel}</label>
                     <input 
+                      name="contact"
                       type="text" 
                       required 
                       placeholder="Ex: patient@gmail.com ou +243..."
@@ -3562,7 +3760,7 @@ export default function App() {
 
                   <div className="space-y-1">
                     <label className="text-xs font-bold text-slate-300">{extra.contactSubjectLabel}</label>
-                    <select className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <select name="subject" className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                       <option>{extra.contactSubjectVolunteer}</option>
                       <option>{extra.contactSubjectCorporate}</option>
                       <option>{extra.contactSubjectInKind}</option>
@@ -3573,6 +3771,7 @@ export default function App() {
                   <div className="space-y-1">
                     <label className="text-xs font-bold text-slate-300">Message</label>
                     <textarea 
+                      name="message"
                       rows={3} 
                       required 
                       placeholder={extra.contactMessagePlaceholder}
