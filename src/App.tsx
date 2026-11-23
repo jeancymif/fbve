@@ -14,12 +14,18 @@ import {
   TRANSLATED_FAQS 
 } from './translations';
 import { PWAInstallButton } from './PWAInstallButton';
+import { AppDownloadPage } from './AppDownloadPage';
 import { useOnlineStatus } from './useOnlineStatus';
 import { 
   AdminDashboard, 
   AdminCampaign, 
   AdminEmergencyAlert 
 } from './AdminDashboard';
+import {
+  MonthlyDonationsChart,
+  MonthlyDonationPoint,
+  DEFAULT_MONTHLY_DONATIONS,
+} from './MonthlyDonationsChart';
 import { callSecureProxy } from './lib/apiProxy';
 import { 
   Heart, 
@@ -595,7 +601,7 @@ export default function App() {
   const isOnline = useOnlineStatus();
 
   // Navigation State (including dedicated Admin Page)
-  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'actions' | 'transparency' | 'faq' | 'contact' | 'profil' | 'historique' | 'carte' | 'stats' | 'reglages' | 'admin'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'actions' | 'transparency' | 'faq' | 'contact' | 'profil' | 'historique' | 'carte' | 'stats' | 'reglages' | 'apps' | 'admin'>('home');
 
   // Profile Menu Dropdown State
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -701,26 +707,178 @@ export default function App() {
     updatedAt: "Aujourd'hui"
   });
 
-  // Load sanitized public data through server-side proxy wrapper on mount (graceful static fallback on GitHub Pages)
+  // Monthly Donations Evolution (Recharts BarChart in transparency tab)
+  const [monthlyDonations, setMonthlyDonations] = useState<MonthlyDonationPoint[]>(DEFAULT_MONTHLY_DONATIONS);
+
+  // Donor Push Notifications via Service Worker for New Emergencies
+  const [pushPermission, setPushPermission] = useState<NotificationPermission | 'unsupported'>(() => {
+    if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
+      return 'unsupported';
+    }
+    return Notification.permission;
+  });
+  const [isUrgencyPushEnabled, setIsUrgencyPushEnabled] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return false;
+    try {
+      return Notification.permission === 'granted' && localStorage.getItem('bve_push_optin') !== 'false';
+    } catch {
+      return Notification.permission === 'granted';
+    }
+  });
+  const [isEnablingPush, setIsEnablingPush] = useState(false);
+  const lastEmergencySignatureRef = useRef<string | null>(null);
+
+  const sendEmergencyServiceWorkerNotification = async (
+    alertData: AdminEmergencyAlert,
+    isTest = false
+  ): Promise<boolean> => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return false;
+    if (Notification.permission !== 'granted') return false;
+
+    const title = isTest
+      ? `✅ Alertes Urgence BVE activées — ${alertData.badge || 'Kinshasa'}`
+      : `🚨 ${alertData.badge || 'NOUVELLE URGENCE KINSHASA'}`;
+    const notifOptions: NotificationOptions = {
+      body: alertData.text,
+      icon: '/pwa-192x192.png',
+      badge: '/pwa-192x192.png',
+      tag: isTest ? 'bve-urgency-welcome' : 'bve-urgency-alert',
+      requireInteraction: true,
+      data: { url: './', badge: alertData.badge },
+    };
+
+    try {
+      if ('serviceWorker' in navigator) {
+        const registration = await navigator.serviceWorker.ready;
+        if (registration && typeof registration.showNotification === 'function') {
+          await registration.showNotification(title, notifOptions);
+          return true;
+        }
+      }
+      new Notification(title, notifOptions);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleEnableEmergencyPush = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
+      setPushPermission('unsupported');
+      showToast("Les notifications Service Worker ne sont pas prises en charge sur ce navigateur.");
+      return;
+    }
+
+    setIsEnablingPush(true);
+    try {
+      const permission = await Notification.requestPermission();
+      setPushPermission(permission);
+
+      if (permission === 'granted') {
+        try {
+          const registration = await navigator.serviceWorker.ready;
+          if (registration?.pushManager) {
+            await registration.pushManager.getSubscription().catch(() => null);
+          }
+          localStorage.setItem('bve_push_optin', 'true');
+        } catch {
+          // Non-fatal in constrained iframe contexts
+        }
+        setIsUrgencyPushEnabled(true);
+        const sent = await sendEmergencyServiceWorkerNotification(emergencyAlert, true);
+        showToast(
+          sent
+            ? "🔔 Notifications d'urgence activées via le Service Worker !"
+            : "🔔 Alertes d'urgence activées sur votre session."
+        );
+      } else if (permission === 'denied') {
+        setIsUrgencyPushEnabled(false);
+        showToast("🔕 Autorisation refusée dans le navigateur. Activez les notifications dans les paramètres du site.");
+      } else {
+        showToast("Demande de notification ignorée.");
+      }
+    } catch {
+      showToast("Impossible d'activer les notifications système dans cet onglet intégré. Ouvrez l'app installée pour recevoir les alertes push.");
+    } finally {
+      setIsEnablingPush(false);
+    }
+  };
+
+  const handleToggleEmergencyPush = async () => {
+    if (isUrgencyPushEnabled) {
+      setIsUrgencyPushEnabled(false);
+      try {
+        localStorage.setItem('bve_push_optin', 'false');
+      } catch {
+        // Ignore storage restrictions
+      }
+      showToast("🔕 Alertes push d'urgence mises en pause.");
+      return;
+    }
+    await handleEnableEmergencyPush();
+  };
+
+  // Load sanitized public data through server-side proxy wrapper on mount + poll for new emergencies
   useEffect(() => {
     let active = true;
-    callSecureProxy<{ campaigns?: AdminCampaign[]; emergencyAlert?: AdminEmergencyAlert }>('site-data')
-      .then((data) => {
+
+    const syncPublicSiteData = async (isInitialSync: boolean) => {
+      try {
+        const data = await callSecureProxy<{
+          campaigns?: AdminCampaign[];
+          emergencyAlert?: AdminEmergencyAlert;
+          monthlyDonations?: MonthlyDonationPoint[];
+        }>('site-data');
         if (!active || !data) return;
+
         if (Array.isArray(data.campaigns)) {
           setCampaignsList(data.campaigns);
         }
+        if (Array.isArray(data.monthlyDonations) && data.monthlyDonations.length > 0) {
+          setMonthlyDonations(data.monthlyDonations);
+        }
         if (data.emergencyAlert) {
+          if (isInitialSync && lastEmergencySignatureRef.current === null) {
+            lastEmergencySignatureRef.current = `${data.emergencyAlert.active}:${data.emergencyAlert.badge}:${data.emergencyAlert.text}`;
+          }
           setEmergencyAlert(data.emergencyAlert);
         }
-      })
-      .catch(() => {
+      } catch {
         // Static-only hosting fallback uses built-in default public data
-      });
+      }
+    };
+
+    syncPublicSiteData(true);
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncPublicSiteData(false);
+      }
+    }, 25000);
+
     return () => {
       active = false;
+      window.clearInterval(intervalId);
     };
   }, []);
+
+  // Automatically notify donors via Service Worker when a new active emergency is published
+  useEffect(() => {
+    const signature = `${emergencyAlert.active}:${emergencyAlert.badge}:${emergencyAlert.text}`;
+    if (lastEmergencySignatureRef.current === null) {
+      lastEmergencySignatureRef.current = signature;
+      return;
+    }
+    if (signature === lastEmergencySignatureRef.current) return;
+    lastEmergencySignatureRef.current = signature;
+
+    if (emergencyAlert.active) {
+      showToast(`🚨 ${emergencyAlert.badge || 'NOUVELLE URGENCE'} : ${emergencyAlert.text}`);
+      if (isUrgencyPushEnabled && pushPermission === 'granted') {
+        void sendEmergencyServiceWorkerNotification(emergencyAlert, false);
+      }
+    }
+  }, [emergencyAlert, isUrgencyPushEnabled, pushPermission]);
 
   // Donation Modal State
   const [isDonateModalOpen, setIsDonateModalOpen] = useState(false);
@@ -1297,6 +1455,7 @@ export default function App() {
       const data = await callSecureProxy<{
         receipt?: { txId?: string; date?: string };
         campaigns?: AdminCampaign[];
+        monthlyDonations?: MonthlyDonationPoint[];
       }>('donations', {
         payload: {
           donorName: donorName.trim() || userProfile.name,
@@ -1315,6 +1474,9 @@ export default function App() {
       if (Array.isArray(data?.campaigns)) {
         setCampaignsList(data.campaigns);
         serverSynced = true;
+      }
+      if (Array.isArray(data?.monthlyDonations) && data.monthlyDonations.length > 0) {
+        setMonthlyDonations(data.monthlyDonations);
       }
     } catch {
       // Graceful fallback for static-only hosting
@@ -1432,7 +1594,8 @@ export default function App() {
             { id: 'historique', label: t.profileHistory, icon: Activity },
             { id: 'carte', label: t.profileCard, icon: CreditCard },
             { id: 'stats', label: t.profileStats, icon: BarChart3 },
-            { id: 'reglages', label: t.profileSettings, icon: Settings }
+            { id: 'reglages', label: t.profileSettings, icon: Settings },
+            { id: 'apps', label: 'Télécharger Apps', icon: Download }
           ].map((tabItem) => {
             const IconComp = tabItem.icon;
             const isActive = activeTab === tabItem.id;
@@ -1638,6 +1801,64 @@ export default function App() {
             </h3>
 
             <div className="space-y-4 text-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-950 border border-blue-500/30">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-extrabold text-white">Alertes d'Urgence Push (Service Worker)</h4>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        isUrgencyPushEnabled && pushPermission === 'granted'
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          : pushPermission === 'denied'
+                          ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                          : 'bg-slate-800 text-slate-300 border-slate-700'
+                      }`}
+                    >
+                      {isUrgencyPushEnabled && pushPermission === 'granted'
+                        ? 'Actives'
+                        : pushPermission === 'denied'
+                        ? 'Bloquées'
+                        : pushPermission === 'unsupported'
+                        ? 'Non supporté'
+                        : 'Inactives'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-400">
+                    Recevez une notification instantanée via le Service Worker PWA dès qu'une nouvelle urgence humanitaire est publiée à Kinshasa.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {isUrgencyPushEnabled && pushPermission === 'granted' && (
+                    <button
+                      type="button"
+                      onClick={() => void sendEmergencyServiceWorkerNotification(emergencyAlert, true)}
+                      className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition cursor-pointer"
+                    >
+                      Tester
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={isEnablingPush || pushPermission === 'unsupported'}
+                    onClick={() => void handleToggleEmergencyPush()}
+                    className={`px-3.5 py-2 rounded-xl font-bold text-[11px] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                      isUrgencyPushEnabled && pushPermission === 'granted'
+                        ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                        : 'bg-blue-600 hover:bg-blue-500 text-white'
+                    }`}
+                  >
+                    <BellRing className="w-3.5 h-3.5" />
+                    <span>
+                      {isEnablingPush
+                        ? 'Activation...'
+                        : isUrgencyPushEnabled && pushPermission === 'granted'
+                        ? 'Désactiver'
+                        : 'Activer'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
               <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-950 border border-slate-800">
                 <div>
                   <h4 className="font-extrabold text-white">Notifications WhatsApp & SMS</h4>
@@ -1665,6 +1886,9 @@ export default function App() {
             </div>
           </div>
         )}
+
+        {/* Tab Content 6: Télécharger Apps */}
+        {activeTab === 'apps' && <AppDownloadPage onToast={showToast} />}
 
       </div>
     );
@@ -1704,15 +1928,38 @@ export default function App() {
               </span>
               <span className="truncate text-xs font-medium">{emergencyAlert.text}</span>
             </div>
-            <button
-              onClick={() => {
-                setSelectedCampaignId(null);
-                setIsDonateModalOpen(true);
-              }}
-              className="shrink-0 px-3 py-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] rounded-lg shadow transition self-start sm:self-auto cursor-pointer"
-            >
-              Soutenir l'urgence →
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              {pushPermission !== 'unsupported' && (
+                <button
+                  onClick={() => void handleToggleEmergencyPush()}
+                  disabled={isEnablingPush}
+                  className={`shrink-0 px-2.5 py-1 rounded-lg font-bold text-[11px] border transition flex items-center gap-1.5 cursor-pointer ${
+                    isUrgencyPushEnabled && pushPermission === 'granted'
+                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/30'
+                      : 'bg-blue-900/70 border-blue-400/40 text-blue-100 hover:bg-blue-800'
+                  }`}
+                  title="Recevoir les alertes d'urgence via notifications push"
+                >
+                  {isUrgencyPushEnabled && pushPermission === 'granted' ? (
+                    <BellRing className="w-3.5 h-3.5 text-emerald-300" />
+                  ) : (
+                    <Bell className="w-3.5 h-3.5 text-amber-300" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {isUrgencyPushEnabled && pushPermission === 'granted' ? 'Alertes Push Actives' : 'Alertes Push'}
+                  </span>
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  setSelectedCampaignId(null);
+                  setIsDonateModalOpen(true);
+                }}
+                className="shrink-0 px-3 py-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] rounded-lg shadow transition self-start sm:self-auto cursor-pointer"
+              >
+                Soutenir l'urgence →
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1961,6 +2208,17 @@ export default function App() {
                         <span>{t.profileSettings}</span>
                       </button>
 
+                      <button
+                        onClick={() => {
+                          setIsProfileMenuOpen(false);
+                          setActiveTab('apps');
+                        }}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-blue-300 hover:text-white hover:bg-slate-800 transition border border-blue-500/20 bg-blue-500/5"
+                      >
+                        <Download className="w-4 h-4 text-blue-400" />
+                        <span>Télécharger Apps</span>
+                      </button>
+
                       {/* Espace Administrateur Link */}
                       <button
                         onClick={() => {
@@ -1998,7 +2256,7 @@ export default function App() {
         <main ref={mainContentRef} className="flex-1 overflow-y-auto pb-24 md:pb-12 bg-slate-950 text-slate-100">
 
           {/* PROFILE PAGES */}
-          {['profil', 'historique', 'carte', 'stats', 'reglages'].includes(activeTab) && renderProfilePage()}
+          {['profil', 'historique', 'carte', 'stats', 'reglages', 'apps'].includes(activeTab) && renderProfilePage()}
 
           {/* REAL ADMINISTRATOR DASHBOARD PAGE */}
           {activeTab === 'admin' && (
@@ -3235,6 +3493,9 @@ export default function App() {
                 </div>
               </div>
 
+              {/* 1B. SECTION: ÉVOLUTION MENSUELLE DES DONS (RECHARTS BAR CHART) */}
+              <MonthlyDonationsChart data={monthlyDonations} lang={lang} />
+
               {/* 2. SECTION: NOS POINTS D'INTERVENTION (CARTE STYLISÉE KINSHASA) */}
               <div className="bg-slate-800/90 rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3796,26 +4057,41 @@ export default function App() {
         </main>
 
         {/* --- MOBILE BOTTOM NAVIGATION BAR --- */}
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 py-2 px-3 flex items-center justify-around shadow-2xl">
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 py-2 px-1.5 flex items-center justify-around shadow-2xl">
           {[
             { id: 'home', label: t.navHome, icon: Home },
             { id: 'about', label: t.navAbout, icon: Info },
             { id: 'actions', label: t.navActions, icon: Layers },
             { id: 'transparency', label: t.navTransparency, icon: PieChart },
-            { id: 'contact', label: t.navContact, icon: Users }
+            { id: 'contact', label: t.navContact, icon: Users },
+            { id: 'admin', label: 'Admin', icon: ShieldCheck }
           ].map((item) => {
             const IconComponent = item.icon;
             const isActive = activeTab === item.id;
+            const isAdminItem = item.id === 'admin';
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id as any)}
-                className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl transition-all ${
-                  isActive ? 'text-amber-400 font-bold scale-105' : 'text-slate-400 hover:text-slate-200'
+                onClick={() => {
+                  setActiveTab(item.id as any);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                title={isAdminItem ? "Accéder au panneau d'administration" : item.label}
+                className={`relative flex flex-col items-center gap-1 py-1 px-1.5 rounded-xl transition-all cursor-pointer ${
+                  isActive
+                    ? 'text-amber-400 font-bold scale-105'
+                    : isAdminItem
+                    ? 'text-amber-300/80 hover:text-amber-300'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <IconComponent className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
-                <span className="text-[10px] tracking-tight">{item.label}</span>
+                <div className="relative">
+                  <IconComponent className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
+                  {isAdminItem && adminToken && (
+                    <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-emerald-400 border border-slate-950" />
+                  )}
+                </div>
+                <span className="text-[10px] tracking-tight leading-none">{item.label}</span>
               </button>
             );
           })}
