@@ -907,6 +907,27 @@ export default function App() {
   const [chatInput, setChatInput] = useState('');
   const [isChatbotTyping, setIsChatbotTyping] = useState(false);
 
+  // Local Lisa Muska knowledge base fallback for static hosts (GitHub Pages)
+  const getLocalLisaClientReply = (promptText: string): string => {
+    const q = promptText.toLowerCase();
+    if (q.includes('don') || q.includes('payer') || q.includes('m-pesa') || q.includes('argent') || q.includes('verser')) {
+      return "Bonjour ! 💛 Pour faire un don à la Fondation Bien Vivre Ensemble, vous pouvez cliquer sur le bouton 'Faire un don' en bas de l'écran ou dans le menu.\n\nNous acceptons :\n• **Mobile Money RDC** : M-Pesa, Orange Money, Airtel Money, Africell Money.\n• **Cartes Bancaires** : Visa, Mastercard.\n• **Dons en nature** (vêtements, riz, cahiers) à notre siège d'accueil à Kinshasa (Gombe).\n\nSachez que **85% de votre don** va directement aux actions de terrain auprès des familles kinoises !";
+    }
+    if (q.includes('carte') || q.includes('membre') || q.includes('profil') || q.includes('qr')) {
+      return "Bonjour ! 🆔 Vous pouvez consulter votre **Carte de Membre Numérique Officielle (BVE-2026-8842)** en cliquant sur l'icône de votre profil en haut à droite, puis sur *'Ma carte de membre'*.\n\nElle comporte votre QR Code unique, votre statut de bienfaiteur, et vous pouvez la télécharger au format PDF ou l'imprimer directement !";
+    }
+    if (q.includes('rapport') || q.includes('pdf') || q.includes('bilan') || q.includes('transparence') || q.includes('budget')) {
+      return "Bonjour ! 📊 La transparence est notre priorité fondamentale.\n\nDans l'onglet **'Transparence & Bilan'**, vous pouvez :\n1. Suivre les statistiques de générosité en temps réel.\n2. Consulter la carte stylisée des quartiers d'intervention à Kinshasa.\n3. **Télécharger le Rapport Annuel Officiel Certifié au format PDF** (avec l'audit complet des dépenses).";
+    }
+    if (q.includes('bénévole') || q.includes('volontaire') || q.includes('rejoindre') || q.includes('contact') || q.includes('adresse')) {
+      return "Bonjour ! 🤝 Nous serions ravis de vous compter parmi nos volontaires sur le terrain à Kinshasa !\n\nRendez-vous dans l'onglet **'Contact & Volontariat'** pour remplir notre formulaire. Notre siège est situé sur l'Avenue de la Justice, Commune de la Gombe. Vous pouvez aussi nous joindre au **+243 810 000 000**.";
+    }
+    if (q.includes('projet') || q.includes('action') || q.includes('commune') || q.includes('kinshasa') || q.includes('femme') || q.includes('orphelin')) {
+      return "Bonjour ! 🌍 La fondation intervient activement dans 8 communes de Kinshasa :\n• **Masina & Ndjili** : Secours d'urgence & distributions alimentaires.\n• **Mont-Ngafula** : Ateliers d'autonomisation des femmes en couture et artisanat.\n• **Bumbu & Selembao** : Caravanes médicales gratuites et dépistage.\n• **Kimbanseke** : Parrainage d'orphelins et kits scolaires.\n• **Maluku** : Projets de forages solaires d'eau potable.\n\nRetrouvez tous les détails dans l'onglet **'Nos Actions'** !";
+    }
+    return "Bonjour ! Je suis **Lisa Muska**, l'assistante virtuelle de la Fondation Bien Vivre Ensemble. 💛\n\nJe suis là pour vous accompagner ! Que souhaitez-vous savoir ?\n• Comment faire un don M-Pesa ou Visa ?\n• Quels sont nos projets actuels à Kinshasa ?\n• Comment télécharger votre rapport annuel PDF ou votre carte de membre ?\n\nN'hésitez pas également à poser votre question spécifique dans l'onglet **FAQ** !";
+  };
+
   // Send Message Handler for Lisa Muska Chatbot
   const handleSendChatMessage = async (presetText?: string) => {
     const messageToSend = presetText || chatInput;
@@ -929,17 +950,23 @@ export default function App() {
         })
       });
 
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
       const data = await response.json();
       const lisaMsg = {
         sender: 'lisa' as const,
-        text: data.reply || "Désolée, une petite erreur s'est produite. N'hésitez pas à me reposer la question !",
+        text: data.reply || getLocalLisaClientReply(messageToSend),
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setChatMessages((prev) => [...prev, lisaMsg]);
-    } catch (error) {
+    } catch {
+      // Automatic fallback to local Lisa Muska knowledge base (works on GitHub Pages without server)
+      const fallbackReply = getLocalLisaClientReply(messageToSend);
       const lisaMsg = {
         sender: 'lisa' as const,
-        text: "Bonjour ! 💛 Merci de votre question. Pour toute assistance immédiate, vous pouvez aussi nous écrire directement sur WhatsApp au +243 810 000 000.",
+        text: fallbackReply,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setChatMessages((prev) => [...prev, lisaMsg]);
