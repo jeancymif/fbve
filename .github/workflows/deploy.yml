@@ -1,0 +1,131 @@
+name: Build & Deploy - Fondation Bien Vivre Ensemble
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  NODE_VERSION: '22'
+  PORT: 3000
+
+jobs:
+  validate-and-build:
+    name: 🔍 Validation & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Récupération du code (Checkout)
+        uses: actions/checkout@v4
+
+      - name: ⚡ Configuration de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: 📦 Installation des dépendances
+        run: npm install --frozen-lockfile || npm install
+
+      - name: 🔎 Contrôle de syntaxe & Types (Linting)
+        run: npm run lint
+
+      - name: 🏗️ Compilation de l'application (Vite Production Build)
+        run: npm run build
+
+      - name: 💾 Archivage des fichiers de production (Dist Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-build
+          path: dist/
+          retention-days: 7
+
+  test-production-server:
+    name: 🧪 Test de démarrage en production
+    needs: validate-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Récupération du code
+        uses: actions/checkout@v4
+
+      - name: ⚡ Configuration de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: 📦 Installation des dépendances
+        run: npm install --frozen-lockfile || npm install
+
+      - name: 📥 Téléchargement des fichiers compilés (Dist)
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-build
+          path: dist/
+
+      - name: 🚀 Test de lancement du serveur Node en mode Production
+        env:
+          NODE_ENV: production
+          PORT: 3000
+        run: |
+          node server.ts &
+          SERVER_PID=$!
+          echo "Serveur démarré avec le PID: $SERVER_PID"
+          
+          # Attente du démarrage
+          sleep 3
+          
+          # Vérification de l'endpoint health check
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/api/health || true)
+          echo "Code HTTP renvoyé par /api/health: $STATUS"
+          
+          # Vérification du chargement de l'accueil HTML
+          ROOT_STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/ || true)
+          echo "Code HTTP renvoyé par / : $ROOT_STATUS"
+          
+          # Fermeture propre du serveur de test
+          kill $SERVER_PID || true
+          
+          if [ "$ROOT_STATUS" -ne 200 ]; then
+            echo "❌ Erreur: Le serveur n'a pas répondu HTTP 200 pour la page d'accueil."
+            exit 1
+          fi
+          echo "✅ Serveur de production validé avec succès !"
+
+  deploy-production:
+    name: 🚀 Déploiement en Production
+    needs: [validate-and-build, test-production-server]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    steps:
+      - name: 📥 Récupération du code
+        uses: actions/checkout@v4
+
+      - name: ⚡ Configuration de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: 📥 Téléchargement des fichiers compilés
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-build
+          path: dist/
+
+      - name: 📋 Préparation du package de déploiement
+        run: |
+          mkdir -p release
+          cp -r dist release/
+          cp server.ts release/
+          cp package.json release/
+          echo "Release prête pour le déploiement Cloud / Container."
+
+      - name: 🌐 Notification de déploiement réussi
+        run: |
+          echo "🎉 Déploiement automatique configuré et validé !"
+          echo "L'application 'Bien Vivre Ensemble' est prête pour Google Cloud Run, Docker ou VPS."

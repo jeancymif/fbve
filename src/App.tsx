@@ -584,11 +584,10 @@ export default function App() {
   const chatbotRef = useRef<HTMLDivElement>(null);
 
   // Navigation State
-  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'actions' | 'transparency' | 'faq' | 'contact'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'actions' | 'transparency' | 'faq' | 'contact' | 'profil' | 'historique' | 'carte' | 'stats' | 'reglages'>('home');
 
-  // Profile Menu Dropdown State & Modal View State
+  // Profile Menu Dropdown State
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [activeProfileTab, setActiveProfileTab] = useState<'profil' | 'historique' | 'carte' | 'stats' | 'reglages' | null>(null);
 
   // 1. Scroll-to-top automatically when page/tab changes
   useEffect(() => {
@@ -1274,6 +1273,281 @@ export default function App() {
   // Selected map intervention point
   const activePoint = INTERVENTION_POINTS.find(p => p.id === selectedPointId) || INTERVENTION_POINTS[0];
 
+  // Render full profile pages (Mon Profil, Historique, Carte, Stats, Réglages)
+  const renderProfilePage = () => {
+    return (
+      <div className="px-6 py-8 max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
+        
+        {/* Header Profile Title */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/90 p-6 rounded-3xl border border-slate-800 shadow-xl">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-amber-300 text-slate-950 font-black flex items-center justify-center text-xl shadow-lg">
+              JM
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black text-white">
+                {userProfile.name}
+              </h1>
+              <p className="text-xs text-amber-400 font-bold flex items-center gap-2 mt-0.5">
+                <span>{userProfile.role}</span>
+                <span>•</span>
+                <span className="font-mono text-blue-400">{userProfile.memberId}</span>
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setActiveTab('home')}
+            className="self-start sm:self-center py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl border border-slate-700 transition"
+          >
+            ← {t.navHome}
+          </button>
+        </div>
+
+        {/* Sub-Navigation Tabs */}
+        <div className="flex items-center gap-2 bg-slate-900 p-2 rounded-2xl border border-slate-800 overflow-x-auto shadow-md">
+          {[
+            { id: 'profil', label: t.profileMyProfile, icon: User },
+            { id: 'historique', label: t.profileHistory, icon: Activity },
+            { id: 'carte', label: t.profileCard, icon: CreditCard },
+            { id: 'stats', label: t.profileStats, icon: BarChart3 },
+            { id: 'reglages', label: t.profileSettings, icon: Settings }
+          ].map((tabItem) => {
+            const IconComp = tabItem.icon;
+            const isActive = activeTab === tabItem.id;
+            return (
+              <button
+                key={tabItem.id}
+                onClick={() => setActiveTab(tabItem.id as any)}
+                className={`flex-1 min-w-[130px] py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition whitespace-nowrap ${
+                  isActive 
+                    ? 'bg-amber-400 text-slate-950 shadow-lg' 
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                }`}
+              >
+                <IconComp className="w-4 h-4" />
+                <span>{tabItem.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab Content 1: Mon Profil */}
+        {activeTab === 'profil' && (
+          <div className="space-y-6 bg-slate-900/90 p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl animate-in fade-in duration-200">
+            <h3 className="text-base font-extrabold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+              <UserCheck className="w-5 h-5 text-blue-400" />
+              <span>Informations Personnelles</span>
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="space-y-1">
+                <label className="font-bold text-slate-400">Nom Complet</label>
+                <input 
+                  type="text" 
+                  value={userProfile.name}
+                  onChange={(e) => setUserProfile({...userProfile, name: e.target.value})}
+                  className="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:ring-2 focus:ring-amber-400"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-slate-400">Adresse Email</label>
+                <input 
+                  type="email" 
+                  value={userProfile.email}
+                  onChange={(e) => setUserProfile({...userProfile, email: e.target.value})}
+                  className="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:ring-2 focus:ring-amber-400"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-slate-400">Numéro WhatsApp / Téléphone</label>
+                <input 
+                  type="text" 
+                  value={userProfile.phone}
+                  onChange={(e) => setUserProfile({...userProfile, phone: e.target.value})}
+                  className="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:ring-2 focus:ring-amber-400"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-slate-400">Commune de Résidence (Kinshasa)</label>
+                <input 
+                  type="text" 
+                  value={userProfile.district}
+                  onChange={(e) => setUserProfile({...userProfile, district: e.target.value})}
+                  className="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:ring-2 focus:ring-amber-400"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button 
+                onClick={() => showToast(lang === 'FR' ? "💾 Profil mis à jour avec succès !" : "💾 Profile updated successfully!")}
+                className="py-3 px-6 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow transition"
+              >
+                Sauvegarder les modifications
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Tab Content 2: Historique des Dons */}
+        {activeTab === 'historique' && (
+          <div className="space-y-6 bg-slate-900/90 p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl animate-in fade-in duration-200">
+            <h3 className="text-base font-extrabold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+              <Activity className="w-5 h-5 text-blue-400" />
+              <span>Historique Détaillé des Transactions</span>
+            </h3>
+
+            <div className="space-y-3">
+              {userDonations.map((don) => (
+                <div key={don.id} className="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex items-center justify-between gap-4 text-xs">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 font-black flex items-center justify-center shrink-0 border border-blue-500/30">
+                      ${don.amountUSD}
+                    </div>
+                    <div>
+                      <div className="font-extrabold text-white">{don.campaignTitle}</div>
+                      <div className="text-[11px] text-slate-400">{don.date} • {don.paymentMethod} {don.operator ? `(${don.operator})` : ''} • Réf: {don.txId}</div>
+                    </div>
+                  </div>
+                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-black border ${
+                    don.status === 'Confirmé' || don.status === 'Reçu certifié' ? 'bg-blue-950 text-blue-400 border-blue-700/60' : 'bg-amber-950 text-amber-400 border-amber-700/60'
+                  }`}>
+                    {don.status} ✅
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Tab Content 3: Ma Carte de Membre */}
+        {activeTab === 'carte' && (
+          <div className="space-y-6 bg-slate-900/90 p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl animate-in fade-in duration-200">
+            <h3 className="text-base font-extrabold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+              <CreditCard className="w-5 h-5 text-amber-400" />
+              <span>Carte Officielle de Membre Actif</span>
+            </h3>
+
+            <div className="relative bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 rounded-3xl p-6 sm:p-7 border-2 border-amber-400/60 shadow-2xl overflow-hidden space-y-6 text-white max-w-lg mx-auto">
+              <div className="flex items-center justify-between border-b border-blue-800/80 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center shadow">
+                    <Heart className="w-5 h-5 fill-slate-950" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-extrabold tracking-tight text-white block">BIEN VIVRE ENSEMBLE</span>
+                    <span className="text-[9px] text-amber-300 font-semibold block uppercase">Kinshasa RDC</span>
+                  </div>
+                </div>
+                <span className="text-[10px] font-black bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full border border-blue-500/40">
+                  MEMBRE VIP
+                </span>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="w-20 h-24 rounded-2xl bg-slate-800 border-2 border-amber-400/50 overflow-hidden shrink-0 flex items-center justify-center font-black text-2xl text-amber-400">
+                  JM
+                </div>
+                <div className="space-y-1.5 overflow-hidden">
+                  <h4 className="font-black text-base text-white truncate">{userProfile.name}</h4>
+                  <p className="text-xs text-amber-300 font-mono font-bold">{userProfile.memberId}</p>
+                  <p className="text-[11px] text-blue-200">Commune: {userProfile.district}</p>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-blue-800/80 flex items-center justify-between text-[11px] text-blue-200/90 font-mono">
+                <span>Adhésion: <strong>{userProfile.memberSince}</strong></span>
+                <span className="text-amber-400 font-bold">{userProfile.impactBadge}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <button
+                onClick={() => showToast(lang === 'FR' ? "📥 Carte de membre téléchargée en haute résolution !" : "📥 Member card downloaded!")}
+                className="py-3 px-6 bg-blue-700 hover:bg-blue-600 text-white font-extrabold text-xs rounded-xl flex items-center gap-2 transition shadow"
+              >
+                <Download className="w-4 h-4" />
+                <span>{t.profileDownloadCard}</span>
+              </button>
+              <button
+                onClick={() => showToast(lang === 'FR' ? "🖨️ Module d'impression prêt !" : "🖨️ Print modal ready!")}
+                className="py-3 px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl flex items-center gap-2 transition border border-slate-700"
+              >
+                <Printer className="w-4 h-4" />
+                <span>{t.profilePrintCard}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Tab Content 4: Statistiques */}
+        {activeTab === 'stats' && (
+          <div className="space-y-6 bg-slate-900/90 p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl animate-in fade-in duration-200">
+            <h3 className="text-base font-extrabold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+              <BarChart3 className="w-5 h-5 text-blue-400" />
+              <span>Statistiques Individuelles & Impact</span>
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 text-center space-y-2">
+                <DollarSign className="w-6 h-6 text-blue-400 mx-auto" />
+                <div className="text-2xl font-black text-blue-400 tabular-nums">${userProfile.totalDonatedUSD} USD</div>
+                <div className="text-xs text-slate-400 font-semibold">{t.profileTotalDonated}</div>
+              </div>
+
+              <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 text-center space-y-2">
+                <Award className="w-6 h-6 text-amber-400 mx-auto" />
+                <div className="text-2xl font-black text-white tabular-nums">{userProfile.projectsSupportedCount}</div>
+                <div className="text-xs text-slate-400 font-semibold">{t.profileProjectsSupported}</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab Content 5: Réglages */}
+        {activeTab === 'reglages' && (
+          <div className="space-y-6 bg-slate-900/90 p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl animate-in fade-in duration-200">
+            <h3 className="text-base font-extrabold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+              <Settings className="w-5 h-5 text-purple-400" />
+              <span>Réglages & Préférences du Compte</span>
+            </h3>
+
+            <div className="space-y-4 text-xs">
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-950 border border-slate-800">
+                <div>
+                  <h4 className="font-extrabold text-white">Notifications WhatsApp & SMS</h4>
+                  <p className="text-[11px] text-slate-400">Recevoir les alertes d'urgence et reçus directement sur WhatsApp</p>
+                </div>
+                <input type="checkbox" defaultChecked className="w-5 h-5 accent-amber-400 rounded cursor-pointer" />
+              </div>
+
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-950 border border-slate-800">
+                <div>
+                  <h4 className="font-extrabold text-white">Bulletin Mensuel d'Impact</h4>
+                  <p className="text-[11px] text-slate-400">Recevoir le rapport financier et les nouvelles du terrain par email</p>
+                </div>
+                <input type="checkbox" defaultChecked className="w-5 h-5 accent-amber-400 rounded cursor-pointer" />
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button 
+                onClick={() => showToast(lang === 'FR' ? "⚙️ Réglages sauvegardés !" : "⚙️ Settings saved!")}
+                className="py-3 px-6 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow transition"
+              >
+                Enregistrer les préférences
+              </button>
+            </div>
+          </div>
+        )}
+
+      </div>
+    );
+  };
+
   // Helper for fallback image handling
   const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     e.currentTarget.src = "https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=800";
@@ -1460,7 +1734,7 @@ export default function App() {
                       <button
                         onClick={() => {
                           setIsProfileMenuOpen(false);
-                          setActiveProfileTab('profil');
+                          setActiveTab('profil');
                         }}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 transition"
                       >
@@ -1471,7 +1745,7 @@ export default function App() {
                       <button
                         onClick={() => {
                           setIsProfileMenuOpen(false);
-                          setActiveProfileTab('historique');
+                          setActiveTab('historique');
                         }}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 transition"
                       >
@@ -1482,7 +1756,7 @@ export default function App() {
                       <button
                         onClick={() => {
                           setIsProfileMenuOpen(false);
-                          setActiveProfileTab('carte');
+                          setActiveTab('carte');
                         }}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 transition"
                       >
@@ -1493,7 +1767,7 @@ export default function App() {
                       <button
                         onClick={() => {
                           setIsProfileMenuOpen(false);
-                          setActiveProfileTab('stats');
+                          setActiveTab('stats');
                         }}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 transition"
                       >
@@ -1504,7 +1778,7 @@ export default function App() {
                       <button
                         onClick={() => {
                           setIsProfileMenuOpen(false);
-                          setActiveProfileTab('reglages');
+                          setActiveTab('reglages');
                         }}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 transition"
                       >
@@ -1535,6 +1809,9 @@ export default function App() {
 
         {/* --- MAIN DYNAMIC CONTENT SCREEN --- */}
         <main ref={mainContentRef} className="flex-1 overflow-y-auto pb-24 md:pb-12 bg-slate-950 text-slate-100">
+
+          {/* PROFILE PAGES */}
+          {['profil', 'historique', 'carte', 'stats', 'reglages'].includes(activeTab) && renderProfilePage()}
 
           {/* TAB 1: HOME PAGE */}
           {activeTab === 'home' && (
@@ -3683,403 +3960,6 @@ export default function App() {
                   Fermer
                 </button>
               </div>
-
-            </div>
-          </div>
-        )}
-
-        {/* --- 👤 MODAL ESPACE MEMBRE / PROFIL / CARTE DE MEMBRE / STATS / RÉGLAGES --- */}
-        {activeProfileTab !== null && (
-          <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-            <div className="bg-slate-900 text-white w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto border border-slate-800">
-              
-              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-400 to-amber-300 text-slate-950 font-black flex items-center justify-center text-sm shadow">
-                    JM
-                  </div>
-                  <div>
-                    <h3 className="font-extrabold text-white text-base sm:text-lg">
-                      {userProfile.name}
-                    </h3>
-                    <span className="text-xs text-amber-400 font-bold">
-                      {userProfile.role} • {userProfile.memberId}
-                    </span>
-                  </div>
-                </div>
-                <button 
-                  onClick={() => setActiveProfileTab(null)}
-                  className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="flex items-center gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 overflow-x-auto">
-                {[
-                  { id: 'profil', label: t.profileMyProfile, icon: User },
-                  { id: 'historique', label: t.profileHistory, icon: Activity },
-                  { id: 'carte', label: t.profileCard, icon: CreditCard },
-                  { id: 'stats', label: t.profileStats, icon: BarChart3 },
-                  { id: 'reglages', label: t.profileSettings, icon: Settings }
-                ].map((tabItem) => {
-                  const IconComp = tabItem.icon;
-                  const isActive = activeProfileTab === tabItem.id;
-                  return (
-                    <button
-                      key={tabItem.id}
-                      onClick={() => setActiveProfileTab(tabItem.id as any)}
-                      className={`flex-1 min-w-[100px] py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition whitespace-nowrap ${
-                        isActive 
-                          ? 'bg-amber-400 text-slate-950 shadow-md' 
-                          : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-                      }`}
-                    >
-                      <IconComp className="w-3.5 h-3.5" />
-                      <span>{tabItem.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* TAB CONTENT 1: MON PROFIL */}
-              {activeProfileTab === 'profil' && (
-                <div className="space-y-5 animate-in fade-in duration-200">
-                  <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
-                    <h4 className="font-extrabold text-sm text-white flex items-center gap-2">
-                      <UserCheck className="w-4 h-4 text-blue-400" />
-                      <span>Informations Personnelles</span>
-                    </h4>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-slate-400">Nom Complet</label>
-                        <input 
-                          type="text" 
-                          value={userProfile.name}
-                          onChange={(e) => setUserProfile({...userProfile, name: e.target.value})}
-                          className="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:ring-2 focus:ring-amber-400"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-slate-400">Adresse Email</label>
-                        <input 
-                          type="email" 
-                          value={userProfile.email}
-                          onChange={(e) => setUserProfile({...userProfile, email: e.target.value})}
-                          className="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:ring-2 focus:ring-amber-400"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-slate-400">Numéro Téléphone / WhatsApp</label>
-                        <input 
-                          type="text" 
-                          value={userProfile.phone}
-                          onChange={(e) => setUserProfile({...userProfile, phone: e.target.value})}
-                          className="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:ring-2 focus:ring-amber-400"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-slate-400">Commune de résidence</label>
-                        <input 
-                          type="text" 
-                          value={userProfile.district}
-                          onChange={(e) => setUserProfile({...userProfile, district: e.target.value})}
-                          className="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:ring-2 focus:ring-amber-400"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400">
-                      <span>Membre depuis: <strong className="text-white">{userProfile.memberSince}</strong></span>
-                      <span>Statut: <strong className="text-blue-400">Vérifié ✅</strong></span>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => showToast(lang === 'FR' ? "💾 Profil mis à jour avec succès !" : "💾 Profile updated successfully!")}
-                    className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-xl shadow transition"
-                  >
-                    Enregistrer les modifications
-                  </button>
-                </div>
-              )}
-
-              {/* TAB CONTENT 2: HISTORIQUE DES DONS */}
-              {activeProfileTab === 'historique' && (
-                <div className="space-y-5 animate-in fade-in duration-200">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
-                    <div>
-                      <h4 className="font-extrabold text-sm text-white flex items-center gap-2">
-                        <Activity className="w-4 h-4 text-amber-400" />
-                        <span>Historique de vos Transactions & Contributions</span>
-                      </h4>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
-                        Retrouvez l'ensemble de vos dons enregistrés, leur statut et leurs reçus.
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-blue-400 bg-blue-950 px-3 py-1 rounded-full border border-blue-700/60 tabular-nums">
-                        Total : ${userProfile.totalDonatedUSD} USD
-                      </span>
-                    </div>
-                  </div>
-
-                  {userDonations.length > 0 ? (
-                    <div className="space-y-3">
-                      {userDonations.map((don) => (
-                        <div 
-                          key={don.id}
-                          className="bg-slate-950 p-4 rounded-2xl border border-slate-800 hover:border-slate-700 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md"
-                        >
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-black text-white text-sm">{don.campaignTitle}</span>
-                              <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
-                                don.status === 'Confirmé' ? 'bg-blue-950 text-blue-400 border-blue-700/60' :
-                                don.status === 'Reçu certifié' ? 'bg-blue-950 text-blue-400 border-blue-700/60' :
-                                'bg-amber-950 text-amber-400 border-amber-700/60'
-                              }`}>
-                                {don.status} ✅
-                              </span>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-                              <span className="flex items-center gap-1">
-                                <Calendar className="w-3 h-3 text-amber-400" />
-                                <span>{don.date}</span>
-                              </span>
-                              <span>•</span>
-                              <span className="text-slate-300 font-medium">{don.paymentMethod}</span>
-                              <span>•</span>
-                              <span className="font-mono text-slate-400">Réf: {don.txId}</span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-900">
-                            <div className="text-right">
-                              <span className="text-base font-black text-amber-400 tabular-nums">+${don.amountUSD} USD</span>
-                            </div>
-
-                            <button
-                              onClick={() => {
-                                showToast(`📄 Reçu certifié ${don.txId} prêt !`);
-                              }}
-                              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold rounded-xl border border-slate-700 transition flex items-center gap-1.5"
-                              title="Télécharger le reçu de cette transaction"
-                            >
-                              <Download className="w-3.5 h-3.5 text-amber-400" />
-                              <span className="hidden sm:inline">Reçu</span>
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="bg-slate-950 p-8 rounded-2xl border border-slate-800 text-center space-y-3">
-                      <Heart className="w-10 h-10 text-slate-600 mx-auto" />
-                      <h4 className="font-bold text-white text-sm">Aucun don enregistré pour le moment</h4>
-                      <p className="text-xs text-slate-400 max-w-xs mx-auto">
-                        Faites votre premier don pour soutenir les orphelins et familles défavorisées à Kinshasa.
-                      </p>
-                      <button
-                        onClick={() => {
-                          setActiveProfileTab(null);
-                          setIsDonateModalOpen(true);
-                        }}
-                        className="px-4 py-2 bg-amber-400 text-slate-950 font-black text-xs rounded-xl hover:bg-amber-300 transition"
-                      >
-                        Faire un premier don
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* TAB CONTENT 2: MA CARTE DE MEMBRE */}
-              {activeProfileTab === 'carte' && (
-                <div className="space-y-5 animate-in fade-in duration-200">
-                  <div className="text-center space-y-1">
-                    <h4 className="font-black text-white text-base">Carte Officielle de Membre</h4>
-                    <p className="text-xs text-slate-400">Présentez cette carte lors des événements & distributions de la fondation</p>
-                  </div>
-
-                  <div className="relative bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 rounded-3xl p-6 sm:p-7 border-2 border-amber-400/60 shadow-2xl overflow-hidden space-y-6 text-white">
-                    <div className="absolute top-0 right-0 w-48 h-48 bg-amber-400/10 rounded-full blur-2xl pointer-events-none"></div>
-
-                    <div className="flex items-center justify-between border-b border-blue-800/80 pb-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shadow">
-                          <Heart className="w-5 h-5 fill-slate-950" />
-                        </div>
-                        <div>
-                          <h5 className="font-black text-sm tracking-tight">FONDATION BIEN VIVRE ENSEMBLE</h5>
-                          <span className="text-[9px] text-amber-300 font-extrabold tracking-widest uppercase block">
-                            Carte de Membre Officielle • RDC
-                          </span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-black bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full border border-blue-500/40">
-                        ACTIF 2026
-                      </span>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
-                      <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-400 to-amber-300 text-slate-950 font-black text-xl flex items-center justify-center ring-4 ring-amber-400/30 shadow-xl shrink-0">
-                          JM
-                        </div>
-                        <div className="space-y-1">
-                          <h4 className="text-lg font-black text-white">{userProfile.name}</h4>
-                          <span className="text-xs text-amber-300 font-bold block">{userProfile.role}</span>
-                          <span className="text-[11px] text-slate-300 block">{userProfile.district}</span>
-                        </div>
-                      </div>
-
-                      <div className="bg-white p-2 rounded-xl shadow-lg flex flex-col items-center shrink-0">
-                        <QrCode className="w-16 h-16 text-slate-950" />
-                        <span className="text-[9px] font-mono font-black text-slate-900 mt-1">{userProfile.memberId}</span>
-                      </div>
-                    </div>
-
-                    <div className="pt-4 border-t border-blue-800/80 flex items-center justify-between text-[11px] text-blue-200/90 font-mono">
-                      <span>ID: <strong className="text-amber-300">{userProfile.memberId}</strong></span>
-                      <span>Adhésion: <strong>{userProfile.memberSince}</strong></span>
-                      <span className="text-amber-400 font-bold">{userProfile.impactBadge}</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      onClick={() => showToast(lang === 'FR' ? "📥 Carte de membre téléchargée en haute résolution !" : "📥 Member card downloaded!")}
-                      className="py-3 bg-blue-700 hover:bg-blue-600 text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 transition"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>{t.profileDownloadCard}</span>
-                    </button>
-                    <button
-                      onClick={() => showToast(lang === 'FR' ? "🖨️ Module d'impression prêt !" : "🖨️ Print modal ready!")}
-                      className="py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition border border-slate-700"
-                    >
-                      <Printer className="w-4 h-4" />
-                      <span>{t.profilePrintCard}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* TAB CONTENT 3: STATISTIQUES INDIVIDUELLES */}
-              {activeProfileTab === 'stats' && (
-                <div className="space-y-5 animate-in fade-in duration-200">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center space-y-1">
-                      <DollarSign className="w-5 h-5 text-blue-400 mx-auto" />
-                      <div className="text-2xl font-black text-blue-400 tabular-nums">${userProfile.totalDonatedUSD} USD</div>
-                      <div className="text-[11px] text-slate-400 font-semibold">Total Contribué</div>
-                    </div>
-
-                    <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center space-y-1">
-                      <CheckCircle className="w-5 h-5 text-amber-400 mx-auto" />
-                      <div className="text-2xl font-black text-amber-400 tabular-nums">{userProfile.projectsSupportedCount}</div>
-                      <div className="text-[11px] text-slate-400 font-semibold">Projets Soutenus</div>
-                    </div>
-
-                    <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center space-y-1">
-                      <Award className="w-5 h-5 text-purple-400 mx-auto" />
-                      <div className="text-lg font-black text-purple-400">{userProfile.impactBadge}</div>
-                      <div className="text-[11px] text-slate-400 font-semibold">Niveau d'Impact</div>
-                    </div>
-                  </div>
-
-                  <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-3">
-                    <h4 className="font-extrabold text-sm text-white">Vos Contributions Récentes</h4>
-                    
-                    <div className="space-y-2 text-xs">
-                      {[
-                        { title: "Opération Sourire & Dignité (Masina)", amount: 50, date: "12 Octobre 2026", status: "Validé" },
-                        { title: "Autonomisation des Femmes (Mont-Ngafula)", amount: 50, date: "01 Septembre 2026", status: "Validé" },
-                        { title: "Kits Scolaires pour Orphelins (Kimbanseke)", amount: 25, date: "15 Août 2026", status: "Validé" },
-                        { title: "Fonds Général D'urgence", amount: 25, date: "10 Juillet 2026", status: "Validé" }
-                      ].map((item, idx) => (
-                        <div key={idx} className="p-3 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-between">
-                          <div>
-                            <h5 className="font-bold text-white">{item.title}</h5>
-                            <span className="text-[10px] text-slate-400">{item.date}</span>
-                          </div>
-                          <div className="text-right">
-                            <span className="font-extrabold text-blue-400 tabular-nums">+${item.amount} USD</span>
-                            <span className="text-[10px] text-blue-400 block font-semibold">✅ {item.status}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* TAB CONTENT 4: RÉGLAGES & PRÉFÉRENCES */}
-              {activeProfileTab === 'reglages' && (
-                <div className="space-y-5 animate-in fade-in duration-200">
-                  <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
-                    <h4 className="font-extrabold text-sm text-white flex items-center gap-2">
-                      <Settings className="w-4 h-4 text-purple-400" />
-                      <span>Préférences & Notifications</span>
-                    </h4>
-
-                    <div className="space-y-3 text-xs">
-                      <div className="flex items-center justify-between p-3 bg-slate-900 rounded-xl border border-slate-800">
-                        <div>
-                          <h5 className="font-bold text-white">Alertes Email sur les nouveaux projets</h5>
-                          <p className="text-[11px] text-slate-400">Recevez le lancement des campagnes d'urgence</p>
-                        </div>
-                        <input 
-                          type="checkbox" 
-                          checked={userProfile.emailAlerts}
-                          onChange={(e) => setUserProfile({...userProfile, emailAlerts: e.target.checked})}
-                          className="w-4 h-4 accent-amber-400 cursor-pointer"
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between p-3 bg-slate-900 rounded-xl border border-slate-800">
-                        <div>
-                          <h5 className="font-bold text-white">Alertes SMS & WhatsApp</h5>
-                          <p className="text-[11px] text-slate-400">Notifications instantanées lors des secours d'urgence</p>
-                        </div>
-                        <input 
-                          type="checkbox" 
-                          checked={userProfile.whatsappAlerts}
-                          onChange={(e) => setUserProfile({...userProfile, whatsappAlerts: e.target.checked})}
-                          className="w-4 h-4 accent-amber-400 cursor-pointer"
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between p-3 bg-slate-900 rounded-xl border border-slate-800">
-                        <div>
-                          <h5 className="font-bold text-white">Mode Donateur Anonyme</h5>
-                          <p className="text-[11px] text-slate-400">Masquer votre nom sur le flux public de générosité</p>
-                        </div>
-                        <input 
-                          type="checkbox" 
-                          checked={userProfile.anonymousMode}
-                          onChange={(e) => setUserProfile({...userProfile, anonymousMode: e.target.checked})}
-                          className="w-4 h-4 accent-amber-400 cursor-pointer"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => showToast(lang === 'FR' ? "⚙️ Réglages sauvegardés !" : "⚙️ Settings saved!")}
-                    className="w-full py-3 bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow hover:bg-amber-300 transition"
-                  >
-                    Enregistrer les préférences
-                  </button>
-                </div>
-              )}
 
             </div>
           </div>

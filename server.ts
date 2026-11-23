@@ -99,6 +99,16 @@ function getLocalLisaResponse(prompt: string): string {
   return "Bonjour ! Je suis **Lisa Muska**, l'assistante virtuelle de la Fondation Bien Vivre Ensemble. 💛\n\nJe suis là pour vous accompagner ! Que souhaitez-vous savoir ?\n• Comment faire un don M-Pesa ou Visa ?\n• Quels sont nos projets actuels à Kinshasa ?\n• Comment télécharger votre rapport annuel PDF ou votre carte de membre ?\n\nN'hésitez pas également à poser votre question spécifique dans l'onglet **FAQ** !";
 }
 
+// Health check endpoint for deployment probes & CI/CD workflows
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'Bien Vivre Ensemble',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // API Endpoint for Chatbot Lisa Muska
 app.post('/api/chat', async (req, res) => {
   const { message, history } = req.body;
