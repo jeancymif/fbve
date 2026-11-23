@@ -1,0 +1,6 @@
+{
+  "name": "Bien Vivre Ensemble - Fondation Caritative",
+  "description": "Plateforme web officielle de la Fondation Bien Vivre Ensemble à Kinshasa - Secours d'urgence, autonomisation des femmes & éducation des orphelins.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
