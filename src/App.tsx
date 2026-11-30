@@ -600,6 +600,9 @@ export default function App() {
   const chatbotRef = useRef<HTMLDivElement>(null);
   const scrollToContactAfterNavRef = useRef(false);
   const isChatbotVisible = false;
+  const isTranslatorVisible = false;
+  const isPwaDownloadButtonVisible = false;
+  const foundationLogoSrc = `${import.meta.env.BASE_URL}assets/aistudio/FB_IMG_1796031051088_a4ef9c6b.jpg`;
 
   // Online Connectivity Status for PWA
   const isOnline = useOnlineStatus();
@@ -2003,8 +2006,12 @@ export default function App() {
               onClick={() => setActiveTab('home')} 
               className="flex items-center gap-3 cursor-pointer group"
             >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-blue-400 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-                <Heart className="w-6 h-6 text-amber-300 fill-amber-300/40" />
+              <div className="w-11 h-11 rounded-xl bg-white p-0.5 flex items-center justify-center shadow-lg overflow-hidden border border-amber-400/60 group-hover:scale-105 transition-transform shrink-0">
+                <img
+                  src={foundationLogoSrc}
+                  alt="Logo ONG Bien Vivre Ensemble"
+                  className="w-full h-full object-contain rounded-lg"
+                />
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base sm:text-lg tracking-tight leading-tight text-white flex items-center gap-1">
@@ -2058,75 +2065,81 @@ export default function App() {
             {/* Header Right Actions */}
             <div className="flex items-center gap-2 relative">
               
-              {/* 🌐 MULTI-LANGUAGE TRANSLATOR DROPDOWN (8 LANGUES) */}
-              <div className="relative" ref={langMenuRef}>
-                <button 
-                  onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
-                  className={`text-xs font-extrabold px-2.5 py-1.5 rounded-xl border flex items-center gap-1.5 transition ${
-                    isLangMenuOpen
-                      ? 'bg-amber-400 text-slate-950 border-amber-300 ring-2 ring-amber-400/30'
-                      : 'bg-blue-900/80 hover:bg-blue-800 text-blue-100 border-blue-700/50'
-                  }`}
-                  title="Sélectionnez la langue / Pona monoko / Chagua lugha"
-                >
-                  <Globe className="w-3.5 h-3.5" />
-                  <span>{LANGUAGES.find(l => l.id === lang)?.flag} {lang}</span>
-                  <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isLangMenuOpen ? 'rotate-180' : ''}`} />
-                </button>
+              {/* 🌐 MULTI-LANGUAGE TRANSLATOR DROPDOWN (MASQUÉ) */}
+              {isTranslatorVisible && (
+                <div className="relative" ref={langMenuRef}>
+                  <button 
+                    onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
+                    className={`text-xs font-extrabold px-2.5 py-1.5 rounded-xl border flex items-center gap-1.5 transition ${
+                      isLangMenuOpen
+                        ? 'bg-amber-400 text-slate-950 border-amber-300 ring-2 ring-amber-400/30'
+                        : 'bg-blue-900/80 hover:bg-blue-800 text-blue-100 border-blue-700/50'
+                    }`}
+                    title="Sélectionnez la langue / Pona monoko / Chagua lugha"
+                  >
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>{LANGUAGES.find(l => l.id === lang)?.flag} {lang}</span>
+                    <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isLangMenuOpen ? 'rotate-180' : ''}`} />
+                  </button>
 
-                {isLangMenuOpen && (
-                  <div className="absolute right-0 top-12 w-64 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <div className="p-2.5 bg-slate-950 rounded-xl border border-slate-800 mb-2">
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 block">
-                        Traducteur / Lipapolo
-                      </span>
-                      <span className="text-[11px] text-slate-300 font-semibold block mt-0.5">
-                        {LANGUAGES.length} Langues Disponibles :
-                      </span>
-                    </div>
+                  {isLangMenuOpen && (
+                    <div className="absolute right-0 top-12 w-64 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="p-2.5 bg-slate-950 rounded-xl border border-slate-800 mb-2">
+                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 block">
+                          Traducteur / Lipapolo
+                        </span>
+                        <span className="text-[11px] text-slate-300 font-semibold block mt-0.5">
+                          {LANGUAGES.length} Langues Disponibles :
+                        </span>
+                      </div>
 
-                    <div className="max-h-72 overflow-y-auto space-y-1">
-                      {LANGUAGES.map((item) => {
-                        const isCurrent = lang === item.id;
-                        return (
-                          <button
-                            key={item.id}
-                            onClick={() => {
-                              setLang(item.id);
-                              setIsLangMenuOpen(false);
-                              showToast(`🌐 ${item.flag} ${item.native} (${item.label})`);
-                            }}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition text-left ${
-                              isCurrent
-                                ? 'bg-amber-400 text-slate-950 font-black shadow'
-                                : 'text-slate-200 hover:bg-slate-800 hover:text-white'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <span className="text-base leading-none">{item.flag}</span>
-                              <div>
-                                <span className="block leading-snug">{item.native}</span>
-                                <span className={`text-[9px] block ${isCurrent ? 'text-slate-800 font-semibold' : 'text-slate-400 font-normal'}`}>
-                                  {item.region}
-                                </span>
+                      <div className="max-h-72 overflow-y-auto space-y-1">
+                        {LANGUAGES.map((item) => {
+                          const isCurrent = lang === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              onClick={() => {
+                                setLang(item.id);
+                                setIsLangMenuOpen(false);
+                                showToast(`🌐 ${item.flag} ${item.native} (${item.label})`);
+                              }}
+                              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition text-left ${
+                                isCurrent
+                                  ? 'bg-amber-400 text-slate-950 font-black shadow'
+                                  : 'text-slate-200 hover:bg-slate-800 hover:text-white'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <span className="text-base leading-none">{item.flag}</span>
+                                <div>
+                                  <span className="block leading-snug">{item.native}</span>
+                                  <span className={`text-[9px] block ${isCurrent ? 'text-slate-800 font-semibold' : 'text-slate-400 font-normal'}`}>
+                                    {item.region}
+                                  </span>
+                                </div>
                               </div>
-                            </div>
-                            {isCurrent && <Check className="w-4 h-4 shrink-0 stroke-[3]" />}
-                          </button>
-                        );
-                      })}
+                              {isCurrent && <Check className="w-4 h-4 shrink-0 stroke-[3]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
 
-              {/* 📲 PWA Download & Install Button */}
-              <div className="hidden sm:block">
-                <PWAInstallButton variant="primary" />
-              </div>
-              <div className="sm:hidden">
-                <PWAInstallButton variant="compact" />
-              </div>
+              {/* 📲 PWA Download & Install Button (MASQUÉ) */}
+              {isPwaDownloadButtonVisible && (
+                <>
+                  <div className="hidden sm:block">
+                    <PWAInstallButton variant="primary" />
+                  </div>
+                  <div className="sm:hidden">
+                    <PWAInstallButton variant="compact" />
+                  </div>
+                </>
+              )}
 
               <button
                 onClick={() => {
@@ -2904,18 +2917,34 @@ export default function App() {
           {activeTab === 'about' && (
             <div className="px-6 py-8 max-w-4xl mx-auto space-y-10 animate-in fade-in duration-300">
               
-              <div className="text-center space-y-3">
-                <span className="text-xs font-bold uppercase tracking-widest text-blue-400 bg-blue-950/80 px-3.5 py-1 rounded-full border border-blue-800">
+              <div className="text-center space-y-4">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-3xl bg-white p-1.5 shadow-2xl border-2 border-amber-400/70 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={foundationLogoSrc}
+                    alt="Logo officiel ONG Bien Vivre Ensemble"
+                    className="w-full h-full object-contain rounded-2xl"
+                  />
+                </div>
+                <span className="inline-block text-xs font-bold uppercase tracking-widest text-blue-400 bg-blue-950/80 px-3.5 py-1 rounded-full border border-blue-800">
                   {lang === 'FR' ? 'Notre Histoire & Engagement' : 'Our Story & Purpose'}
                 </span>
                 <h1 className="text-2xl sm:text-4xl font-black text-white">
-                  {lang === 'FR' ? 'À Propos de Bien Vivre Ensemble' : 'About Bien Vivre Ensemble'}
+                  {lang === 'FR' ? 'À Propos d\'ONG Bien Vivre Ensemble' : 'About Bien Vivre Ensemble NGO'}
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
                   {lang === 'FR' 
-                    ? "Créée à Kinshasa par des passionnés du bien social, la Fondation Bien Vivre Ensemble est une organisation non gouvernementale à but non lucratif dédiée au relèvement social des plus démunis."
-                    : "Founded in Kinshasa by social welfare advocates, Bien Vivre Ensemble Foundation is a non-profit dedicated to uplifting vulnerable communities."}
+                    ? "Créée à Kinshasa par des passionnés du bien social, l'ONG Bien Vivre Ensemble est une organisation non gouvernementale à but non lucratif dédiée au relèvement social des plus démunis."
+                    : "Founded in Kinshasa by social welfare advocates, Bien Vivre Ensemble NGO is a non-profit dedicated to uplifting vulnerable communities."}
                 </p>
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <span className="text-[11px] font-extrabold text-amber-300 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/30">
+                    Devise : Amour, Travail et Intégrité
+                  </span>
+                  <span className="text-[11px] font-bold text-blue-200 bg-blue-900/50 px-3 py-1 rounded-full border border-blue-700/60 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Siège social : Q/Lokele II, Commune de Matete</span>
+                  </span>
+                </div>
               </div>
 
               {/* Vision & Mission Cards */}
@@ -2946,6 +2975,109 @@ export default function App() {
                       ? "Apporter une aide matérielle d'urgence tout en fournissant des formations concrètes et des outils d'autonomisation durable pour sortir définitivement de la précarité."
                       : "Provide immediate material relief alongside practical vocational training for long-term self-reliance."}
                   </p>
+                </div>
+              </div>
+
+              {/* 🎯 SECTION: NOS OBJECTIFS OFFICIELS */}
+              <div className="bg-gradient-to-br from-slate-800/90 via-blue-950/70 to-slate-900 rounded-3xl p-6 sm:p-8 border border-blue-800/60 shadow-xl space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-blue-800/50 pb-5">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-2xl bg-white p-1 shadow-md border border-amber-400/50 shrink-0 overflow-hidden">
+                      <img
+                        src={foundationLogoSrc}
+                        alt="Logo ONG Bien Vivre Ensemble"
+                        className="w-full h-full object-contain rounded-xl"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 block">
+                        ONG Bien Vivre Ensemble
+                      </span>
+                      <h3 className="text-xl sm:text-2xl font-black text-white">
+                        {lang === 'FR' ? 'Notre Objectif Principal' : 'Our Core Objectives'}
+                      </h3>
+                    </div>
+                  </div>
+                  <div className="text-xs bg-slate-950/70 px-3.5 py-2 rounded-2xl border border-slate-700/80 text-amber-300 font-bold">
+                    Devise : Amour, Travail et Intégrité
+                  </div>
+                </div>
+
+                <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed bg-blue-950/50 p-4 rounded-2xl border border-blue-800/40">
+                  {lang === 'FR'
+                    ? "Lutte contre la pauvreté, construction d'orphelinats, d'écoles et de centres de santé, création d'auto-écoles et de centres d'apprentissage, réalisation d'assistances aux démunis, construction de forages en milieu rural et lutte contre le tribalisme."
+                    : "Fighting poverty, building orphanages, schools and health centers, creating driving schools and vocational training centers, assisting vulnerable people, drilling clean water wells in rural areas, and fighting tribalism."}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  {[
+                    {
+                      title: lang === 'FR' ? 'Lutte contre la pauvreté' : 'Poverty Alleviation',
+                      desc: lang === 'FR' ? 'Soutien socio-économique direct pour sortir les ménages vulnérables de la précarité.' : 'Direct socio-economic support for vulnerable households.',
+                      icon: TrendingUp
+                    },
+                    {
+                      title: lang === 'FR' ? 'Construction d’orphelinats' : 'Building Orphanages',
+                      desc: lang === 'FR' ? 'Offrir un toit sûr, une protection et un accompagnement digne aux enfants orphelins.' : 'Safe housing, care, and protection for orphans.',
+                      icon: Home
+                    },
+                    {
+                      title: lang === 'FR' ? 'Construction d’écoles' : 'Building Schools',
+                      desc: lang === 'FR' ? 'Ériger des infrastructures scolaires modernes accessibles aux enfants défavorisés.' : 'Accessible educational facilities for underprivileged children.',
+                      icon: Building2
+                    },
+                    {
+                      title: lang === 'FR' ? 'Centres de santé' : 'Health Centers',
+                      desc: lang === 'FR' ? 'Construire et équiper des dispensaires pour garantir les soins médicaux de proximité.' : 'Community clinics ensuring accessible primary healthcare.',
+                      icon: Activity
+                    },
+                    {
+                      title: lang === 'FR' ? 'Création d’auto-écoles' : 'Driving Schools',
+                      desc: lang === 'FR' ? 'Former les jeunes à la conduite professionnelle pour faciliter leur insertion.' : 'Professional driving training for youth employment.',
+                      icon: Compass
+                    },
+                    {
+                      title: lang === 'FR' ? 'Centres d’apprentissage' : 'Vocational Training Centers',
+                      desc: lang === 'FR' ? 'Apprentissage de métiers pratiques (couture, informatique, artisanat) pour l’autonomie.' : 'Practical skills training for long-term self-reliance.',
+                      icon: Award
+                    },
+                    {
+                      title: lang === 'FR' ? 'Assistance aux démunis' : 'Aid for the Vulnerable',
+                      desc: lang === 'FR' ? 'Distributions régulières de vivres, vêtements, kits médicaux et secours d’urgence.' : 'Regular food, clothing, and emergency relief distributions.',
+                      icon: HandHeart
+                    },
+                    {
+                      title: lang === 'FR' ? 'Forages en milieu rural' : 'Rural Water Boreholes',
+                      desc: lang === 'FR' ? 'Construction de points d’eau potable dans les zones rurales pour préserver la santé.' : 'Clean drinking water boreholes in rural communities.',
+                      icon: Sparkles
+                    },
+                    {
+                      title: lang === 'FR' ? 'Lutte contre le tribalisme' : 'Fighting Tribalism',
+                      desc: lang === 'FR' ? 'Promouvoir l’unité nationale, la cohésion sociale, la fraternité et le vivre-ensemble.' : 'Promoting unity, social cohesion, and brotherhood.',
+                      icon: Users
+                    }
+                  ].map((obj, idx) => {
+                    const ObjIcon = obj.icon;
+                    return (
+                      <div key={idx} className="bg-slate-900/80 p-4 rounded-2xl border border-slate-700/70 hover:border-amber-400/40 transition flex items-start gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0 border border-amber-400/25">
+                          <ObjIcon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <h4 className="font-extrabold text-xs sm:text-sm text-white leading-snug">{obj.title}</h4>
+                          <p className="text-[11px] text-slate-300 mt-1 leading-relaxed">{obj.desc}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-slate-300 border-t border-blue-800/40">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span><strong className="text-white">Siège social :</strong> Q/Lokele II, Commune de Matete (Kinshasa, RDC)</span>
+                  </div>
+                  <span className="text-amber-300 font-bold italic">« Amour, Travail et Intégrité »</span>
                 </div>
               </div>
 
@@ -3143,7 +3275,10 @@ export default function App() {
                       <div className="space-y-4 text-xs">
                         <div className="flex items-start gap-3">
                           <MapPin className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                          <span className="leading-relaxed">{extra.contactAddress}</span>
+                          <div className="space-y-1 leading-relaxed">
+                            <span className="block font-bold text-white">Q/Lokele II, Commune de Matete, Kinshasa (RDC)</span>
+                            <span className="block text-blue-200/80">{extra.contactAddress}</span>
+                          </div>
                         </div>
                         <div className="flex items-center gap-3">
                           <PhoneCall className="w-5 h-5 text-amber-400 shrink-0" />
