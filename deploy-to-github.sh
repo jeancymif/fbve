@@ -9,12 +9,12 @@ npm run build
 cp dist/index.html dist/404.html
 
 echo "📦 Ajout des fichiers modifiés..."
-git add .github/workflows/deploy.yml package-lock.json vite.config.ts src/App.tsx
+git add -A
 
 if git diff-index --quiet HEAD --; then
   echo "ℹ️ Aucun nouveau changement à commiter."
 else
-  git commit -m "fix(ci): fix GitHub Actions deploy workflow, add package-lock and legacy-peer-deps"
+  git commit -m "fix(pages): restore GitHub Pages deployment, PWA icons, and /fbve/ base path"
 fi
 
 echo "📤 Envoi vers GitHub (branche main)..."

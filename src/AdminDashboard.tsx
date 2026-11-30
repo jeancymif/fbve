@@ -3,7 +3,7 @@ import {
   Shield, ShieldCheck, ShieldAlert, CheckCircle, AlertTriangle, Users, HeartHandshake,
   DollarSign, Plus, Download, Edit3, Trash2, Power, Eye,
   Search, Lock, Check, CheckCheck, Megaphone, X, KeyRound, Loader2, ServerOff,
-  RefreshCw, Activity, Ban, Unlock, FileWarning
+  RefreshCw, Activity, Ban, Unlock, FileWarning, Award
 } from 'lucide-react';
 import { callSecureProxy, ProxyApiError, ProxyEndpointKey } from './lib/apiProxy';
 
@@ -118,11 +118,23 @@ export interface SecurityOverviewResponse {
   reports: SecurityIncidentReport[];
 }
 
+export interface AdminPartner {
+  id: number;
+  name: string;
+  category: string;
+  contribution: string;
+  badge: string;
+  logoLetter: string;
+  gradient: string;
+}
+
 interface AdminDashboardProps {
   authToken: string | null;
   onAuthTokenChange: (token: string | null) => void;
   campaigns: AdminCampaign[];
   onUpdateCampaigns: (campaigns: AdminCampaign[]) => void;
+  partners: AdminPartner[];
+  onUpdatePartners: (partners: AdminPartner[]) => void;
   emergencyAlert: AdminEmergencyAlert;
   onUpdateEmergencyAlert: (alert: AdminEmergencyAlert) => void;
   onClose: () => void;
@@ -149,6 +161,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onAuthTokenChange,
   campaigns,
   onUpdateCampaigns,
+  partners,
+  onUpdatePartners,
   emergencyAlert,
   onUpdateEmergencyAlert,
   onClose,
@@ -169,6 +183,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Private Admin Data (kept strictly in authenticated memory, never in public state or localStorage)
   const [donations, setDonations] = useState<AdminDonation[]>([]);
   const [volunteers, setVolunteers] = useState<AdminVolunteer[]>([]);
+  const [partnersList, setPartnersList] = useState<AdminPartner[]>(partners);
   const [securityData, setSecurityData] = useState<SecurityOverviewResponse | null>(null);
   const [isLoadingDashboard, setIsLoadingDashboard] = useState(false);
   const [isRunningAudit, setIsRunningAudit] = useState(false);
@@ -176,7 +191,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [reportFilter, setReportFilter] = useState<'all' | 'offline' | 'Critique'>('all');
 
   // Active Admin Sub-tab
-  const [adminTab, setAdminTab] = useState<'overview' | 'donations' | 'campaigns' | 'volunteers' | 'alert' | 'security'>('overview');
+  const [adminTab, setAdminTab] = useState<'overview' | 'donations' | 'campaigns' | 'volunteers' | 'alert' | 'partners' | 'security'>('overview');
 
   // Inline feedback banner
   const [feedbackMsg, setFeedbackMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -193,6 +208,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Inline delete confirmations
   const [confirmDeleteCampaignId, setConfirmDeleteCampaignId] = useState<number | null>(null);
   const [confirmDeleteVolunteerId, setConfirmDeleteVolunteerId] = useState<string | null>(null);
+  const [confirmDeletePartnerId, setConfirmDeletePartnerId] = useState<number | null>(null);
+
+  // New Partner Modal State
+  const [isAddPartnerOpen, setIsAddPartnerOpen] = useState(false);
+  const [editingPartner, setEditingPartner] = useState<AdminPartner | null>(null);
+  const [newPartner, setNewPartner] = useState({
+    name: '',
+    category: 'Partenaire RSE',
+    contribution: '',
+    badge: 'Partenaire Officiel',
+    logoLetter: 'P',
+    gradient: 'from-blue-600 to-indigo-700',
+  });
 
   // New Manual Donation Modal State
   const [isAddDonationOpen, setIsAddDonationOpen] = useState(false);
@@ -260,6 +288,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             campaigns?: AdminCampaign[];
             donations?: AdminDonation[];
             volunteers?: AdminVolunteer[];
+            partners?: AdminPartner[];
             emergencyAlert?: AdminEmergencyAlert;
           }>('admin/dashboard', { authToken: token }),
           callSecureProxy<SecurityOverviewResponse>('admin/security/overview', { authToken: token }),
@@ -267,6 +296,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         if (Array.isArray(data.campaigns)) onUpdateCampaigns(data.campaigns);
         if (Array.isArray(data.donations)) setDonations(data.donations);
         if (Array.isArray(data.volunteers)) setVolunteers(data.volunteers);
+        if (Array.isArray(data.partners)) {
+          setPartnersList(data.partners);
+          onUpdatePartners(data.partners);
+        }
         if (data.emergencyAlert) onUpdateEmergencyAlert(data.emergencyAlert);
         if (secOverview?.audit) setSecurityData(secOverview);
       } catch (err) {
@@ -282,8 +315,72 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setIsLoadingDashboard(false);
       }
     },
-    [handleUnauthorized, onUpdateCampaigns, onUpdateEmergencyAlert]
+    [handleUnauthorized, onUpdateCampaigns, onUpdatePartners, onUpdateEmergencyAlert]
   );
+
+  const openCreatePartnerModal = () => {
+    setEditingPartner(null);
+    setNewPartner({
+      name: '',
+      category: 'Partenaire RSE',
+      contribution: '',
+      badge: 'Partenaire Officiel',
+      logoLetter: 'P',
+      gradient: 'from-blue-600 to-indigo-700',
+    });
+    setIsAddPartnerOpen(true);
+  };
+
+  const openEditPartnerModal = (partner: AdminPartner) => {
+    setEditingPartner(partner);
+    setNewPartner({
+      name: partner.name,
+      category: partner.category,
+      contribution: partner.contribution,
+      badge: partner.badge,
+      logoLetter: partner.logoLetter,
+      gradient: partner.gradient,
+    });
+    setIsAddPartnerOpen(true);
+  };
+
+  const handleSavePartnerSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAuthenticated || !authToken) return;
+    if (!newPartner.name.trim() || !newPartner.contribution.trim()) return;
+
+    const payload = {
+      name: newPartner.name.trim(),
+      category: newPartner.category.trim(),
+      contribution: newPartner.contribution.trim(),
+      badge: newPartner.badge.trim() || 'Partenaire',
+      logoLetter: newPartner.logoLetter.trim().slice(0, 2) || newPartner.name.charAt(0).toUpperCase(),
+      gradient: newPartner.gradient,
+    };
+
+    const data = editingPartner
+      ? await adminRequest('admin/partners/update', { id: editingPartner.id, payload })
+      : await adminRequest('admin/partners/create', { payload });
+
+    if (data?.partners) {
+      setPartnersList(data.partners);
+      onUpdatePartners(data.partners);
+      triggerFeedback(editingPartner ? "Partenaire mis à jour avec succès." : "Nouveau partenaire ajouté en temps réel sur la page À Propos.");
+      setIsAddPartnerOpen(false);
+      setEditingPartner(null);
+    }
+  };
+
+  const handleDeletePartner = async (id: number) => {
+    if (!isAuthenticated || !authToken) return;
+    const data = await adminRequest('admin/partners/delete', { id });
+    if (data?.partners) {
+      setPartnersList(data.partners);
+      onUpdatePartners(data.partners);
+      setConfirmDeletePartnerId(null);
+      triggerFeedback("Partenaire supprimé.");
+    }
+  };
 
   // Check backend & authentication status on open via secure server proxy
   useEffect(() => {
@@ -1110,6 +1207,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         >
           <Users className="w-4 h-4" />
           Bénévoles ({volunteers.length})
+        </button>
+        <button
+          onClick={() => setAdminTab('partners')}
+          className={`flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer ${
+            adminTab === 'partners'
+              ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+          }`}
+        >
+          <Award className="w-4 h-4" />
+          Partenaires ({partnersList.length})
         </button>
         <button
           onClick={() => setAdminTab('alert')}
@@ -1977,6 +2085,218 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* SUB-TAB: PARTNERS MANAGEMENT */}
+      {adminTab === 'partners' && (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div>
+              <h2 className="text-lg font-black text-white">Gestion des Partenaires & RSE</h2>
+              <p className="text-xs text-slate-400 mt-1">
+                Ajoutez de nouveaux partenaires, modifiez leurs contributions ou supprimez des logos. Les modifications sont appliquées en temps réel sur la page À Propos.
+              </p>
+            </div>
+            <button
+              onClick={openCreatePartnerModal}
+              className="px-5 py-3 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Ajouter un Partenaire</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {partnersList.map((partner) => (
+              <div
+                key={partner.id}
+                className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col justify-between space-y-4 hover:border-slate-700 transition"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${partner.gradient} text-white font-black text-lg flex items-center justify-center shadow-md`}>
+                        {partner.logoLetter}
+                      </div>
+                      <div>
+                        <h3 className="font-black text-white text-base">{partner.name}</h3>
+                        <span className="text-[11px] font-semibold text-blue-400">{partner.category}</span>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-400/10 text-amber-300 border border-amber-400/30">
+                      {partner.badge}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800/80">
+                    "{partner.contribution}"
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-slate-800 flex items-center justify-end gap-2">
+                  <button
+                    onClick={() => openEditPartnerModal(partner)}
+                    className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5 text-blue-400" />
+                    <span>Modifier</span>
+                  </button>
+                  <button
+                    onClick={() => setConfirmDeletePartnerId(partner.id)}
+                    className="px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Supprimer</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Delete Partner Confirmation Modal */}
+          {confirmDeletePartnerId !== null && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fadeIn">
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl text-center">
+                <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto border border-rose-500/20">
+                  <AlertTriangle className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-black text-white">Confirmer la suppression</h3>
+                <p className="text-xs text-slate-300">
+                  Voulez-vous vraiment supprimer ce partenaire de la page À Propos ?
+                </p>
+                <div className="flex items-center gap-3 pt-2">
+                  <button
+                    onClick={() => setConfirmDeletePartnerId(null)}
+                    className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition cursor-pointer"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    onClick={() => handleDeletePartner(confirmDeletePartnerId)}
+                    className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-rose-600/30 cursor-pointer"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Add / Edit Partner Modal */}
+          {isAddPartnerOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fadeIn">
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-black text-white">
+                    {editingPartner ? "Modifier le Partenaire" : "Ajouter un Nouveau Partenaire"}
+                  </h3>
+                  <button
+                    onClick={() => setIsAddPartnerOpen(false)}
+                    className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleSavePartnerSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">Nom de l'organisation partenaire</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="ex: Rawbank RDC"
+                      value={newPartner.name}
+                      onChange={(e) => setNewPartner({ ...newPartner, name: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-xl text-xs text-white outline-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">Catégorie</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="ex: Secteur Bancaire"
+                        value={newPartner.category}
+                        onChange={(e) => setNewPartner({ ...newPartner, category: e.target.value })}
+                        className="w-full px-4 py-3 bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-xl text-xs text-white outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">Badge / Mention</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="ex: Partenaire RSE Majeur"
+                        value={newPartner.badge}
+                        onChange={(e) => setNewPartner({ ...newPartner, badge: e.target.value })}
+                        className="w-full px-4 py-3 bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-xl text-xs text-white outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">Lettre du Logo (1-2 car.)</label>
+                      <input
+                        type="text"
+                        required
+                        maxLength={2}
+                        placeholder="ex: R"
+                        value={newPartner.logoLetter}
+                        onChange={(e) => setNewPartner({ ...newPartner, logoLetter: e.target.value })}
+                        className="w-full px-4 py-3 bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-xl text-xs text-white outline-none text-center font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">Style / Gradient Tailwind</label>
+                      <select
+                        value={newPartner.gradient}
+                        onChange={(e) => setNewPartner({ ...newPartner, gradient: e.target.value })}
+                        className="w-full px-4 py-3 bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-xl text-xs text-white outline-none"
+                      >
+                        <option value="from-amber-500 to-amber-700">Ambre / Or</option>
+                        <option value="from-blue-600 to-indigo-700">Bleu / Indigo</option>
+                        <option value="from-emerald-600 to-teal-700">Émeraude / Teal</option>
+                        <option value="from-orange-600 to-amber-600">Orange / Ambre</option>
+                        <option value="from-sky-500 to-cyan-600">Cyan / Ciel</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">Contribution & Description</label>
+                    <textarea
+                      required
+                      rows={3}
+                      placeholder="Décrivez la contribution humanitaire ou le partenariat..."
+                      value={newPartner.contribution}
+                      onChange={(e) => setNewPartner({ ...newPartner, contribution: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-xl text-xs text-white outline-none resize-none"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => setIsAddPartnerOpen(false)}
+                      className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition cursor-pointer"
+                    >
+                      Annuler
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-blue-600/30 cursor-pointer"
+                    >
+                      {editingPartner ? "Mettre à jour" : "Enregistrer le Partenaire"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

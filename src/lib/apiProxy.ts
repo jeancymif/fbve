@@ -19,7 +19,10 @@ export type ProxyEndpointKey =
   | 'admin/security/overview'
   | 'admin/security/audit'
   | 'admin/security/acknowledge'
-  | 'admin/security/unblock-ip';
+  | 'admin/security/unblock-ip'
+  | 'admin/partners/create'
+  | 'admin/partners/update'
+  | 'admin/partners/delete';
 
 const PROXY_GATEWAY_PATH = '/api/proxy';
 

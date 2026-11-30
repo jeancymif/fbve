@@ -34,6 +34,9 @@ jobs:
         run: npm run lint
 
       - name: 🚀 Construction de l'application (Vite Build)
+        env:
+          GITHUB_PAGES: "true"
+          VITE_BASE_PATH: "/${{ github.event.repository.name }}/"
         run: |
           npm run build
           # Copie de l'index vers 404.html pour supporter le routage SPA sur GitHub Pages

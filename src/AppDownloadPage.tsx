@@ -140,7 +140,7 @@ export const AppDownloadPage: React.FC<AppDownloadPageProps> = ({ onToast }) => 
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-blue-400 p-0.5 shadow-xl shadow-blue-600/30 shrink-0">
               <div className="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center overflow-hidden">
                 <img
-                  src="/pwa-192x192.png"
+                  src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
                   alt="Logo Application BVE"
                   className="w-12 h-12 object-contain"
                 />

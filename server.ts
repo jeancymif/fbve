@@ -250,6 +250,16 @@ interface VolunteerRecord {
   date: string;
 }
 
+interface PartnerRecord {
+  id: number;
+  name: string;
+  category: string;
+  contribution: string;
+  badge: string;
+  logoLetter: string;
+  gradient: string;
+}
+
 interface EmergencyAlertRecord {
   active: boolean;
   text: string;
@@ -296,6 +306,7 @@ interface ServerStore {
   campaigns: CampaignRecord[];
   donations: DonationRecord[];
   volunteers: VolunteerRecord[];
+  partners: PartnerRecord[];
   emergencyAlert: EmergencyAlertRecord;
   securityReports: SecurityIncidentRecord[];
   quarantinedIps: QuarantinedIpRecord[];
@@ -504,6 +515,62 @@ const DEFAULT_STORE: ServerStore = {
       date: '23 Nov 2026',
     },
   ],
+  partners: [
+    {
+      id: 1,
+      name: 'Rawbank RDC',
+      category: 'Secteur Bancaire',
+      contribution: "Co-financement des micro-crédits et ateliers d'autonomisation des femmes.",
+      badge: 'Partenaire RSE Majeur',
+      logoLetter: 'R',
+      gradient: 'from-amber-500 to-amber-700',
+    },
+    {
+      id: 2,
+      name: 'Vodacom Congo',
+      category: 'Télécom & Mobile Money',
+      contribution: 'Dotation en connectivité, smartphones terrain et frais de transaction M-Pesa offerts.',
+      badge: 'Partenaire Connectivité',
+      logoLetter: 'V',
+      gradient: 'from-blue-600 to-indigo-700',
+    },
+    {
+      id: 3,
+      name: 'Pharmakina RDC',
+      category: 'Santé & Pharmaceutique',
+      contribution: 'Fourniture mensuelle de médicaments essentiels pour les caravanes santé gratuites.',
+      badge: 'Soutien Médical',
+      logoLetter: 'P',
+      gradient: 'from-blue-600 to-indigo-700',
+    },
+    {
+      id: 4,
+      name: 'Bralima RSE',
+      category: 'Entreprise Locale',
+      contribution: "Soutien logistique, camionnage et fourniture d'eau potable lors des distributions.",
+      badge: 'Logistique & Eau',
+      logoLetter: 'B',
+      gradient: 'from-blue-600 to-teal-700',
+    },
+    {
+      id: 5,
+      name: 'EquityBCDC',
+      category: 'Secteur Financier',
+      contribution: 'Parrainage de 150 kits scolaires complets pour orphelins à Kimbanseke.',
+      badge: 'Action Éducation',
+      logoLetter: 'E',
+      gradient: 'from-orange-600 to-amber-600',
+    },
+    {
+      id: 6,
+      name: 'UNICEF RDC Partner',
+      category: 'ONG & Institutionnel',
+      contribution: "Accompagnement technique pour la protection de l'enfance et l'alphabétisation.",
+      badge: 'Appui Institutionnel',
+      logoLetter: 'U',
+      gradient: 'from-sky-500 to-cyan-600',
+    },
+  ],
   emergencyAlert: {
     active: true,
     text: "🚨 URGENCE NDJILI & MASINA : Inondations récentes — Distribution de vivres et eau potable en cours. Votre soutien sauve des vies !",
@@ -529,6 +596,7 @@ function loadStore(): ServerStore {
         campaigns: Array.isArray(parsed.campaigns) ? parsed.campaigns : DEFAULT_STORE.campaigns,
         donations: Array.isArray(parsed.donations) ? parsed.donations : DEFAULT_STORE.donations,
         volunteers: Array.isArray(parsed.volunteers) ? parsed.volunteers : DEFAULT_STORE.volunteers,
+        partners: Array.isArray(parsed.partners) ? parsed.partners : DEFAULT_STORE.partners,
         emergencyAlert: parsed.emergencyAlert ?? DEFAULT_STORE.emergencyAlert,
         securityReports: Array.isArray(parsed.securityReports) ? parsed.securityReports : [],
         quarantinedIps: Array.isArray(parsed.quarantinedIps) ? parsed.quarantinedIps : [],
@@ -875,6 +943,9 @@ const ENDPOINT_REGISTRY: Record<string, EndpointSpec> = {
   'admin/security/audit': { pathTemplate: '/api/admin/security/audit', requiresAuth: true },
   'admin/security/acknowledge': { pathTemplate: '/api/admin/security/acknowledge', requiresAuth: true },
   'admin/security/unblock-ip': { pathTemplate: '/api/admin/security/unblock-ip', requiresAuth: true },
+  'admin/partners/create': { pathTemplate: '/api/admin/partners', requiresAuth: true },
+  'admin/partners/update': { pathTemplate: '/api/admin/partners/:id', requiresAuth: true },
+  'admin/partners/delete': { pathTemplate: '/api/admin/partners/:id', requiresAuth: true },
 };
 
 function resolveEndpointUrl(endpointKey: string, id?: string | number): { url: URL; spec: EndpointSpec } {
@@ -961,6 +1032,7 @@ function handleGetSiteData(_req: Request, res: Response) {
 
   return res.json({
     campaigns: serverStore.campaigns,
+    partners: serverStore.partners,
     emergencyAlert: serverStore.emergencyAlert,
     monthlyDonations: computeMonthlyDonationsSummary(),
     stats: {
@@ -1239,8 +1311,75 @@ function handleAdminDashboard(_req: AuthenticatedRequest, res: Response) {
     campaigns: serverStore.campaigns,
     donations: serverStore.donations,
     volunteers: serverStore.volunteers,
+    partners: serverStore.partners,
     emergencyAlert: serverStore.emergencyAlert,
   });
+}
+
+function handleAdminPartnerCreate(bodyInput: Record<string, unknown>, res: Response) {
+  const name = sanitizeString(bodyInput.name, 80);
+  const category = sanitizeString(bodyInput.category, 50) || 'Partenaire RSE';
+  const contribution = sanitizeString(bodyInput.contribution, 300) || 'Soutien aux actions humanitaires';
+  const badge = sanitizeString(bodyInput.badge, 50) || 'Partenaire';
+  const logoLetter = sanitizeString(bodyInput.logoLetter, 4) || (name ? name.charAt(0).toUpperCase() : 'P');
+  const gradient = sanitizeString(bodyInput.gradient, 60) || 'from-blue-600 to-indigo-700';
+
+  if (!name || !contribution) {
+    return res.status(400).json({ error: 'Nom et contribution du partenaire requis.' });
+  }
+
+  const created: PartnerRecord = {
+    id: Date.now(),
+    name,
+    category,
+    contribution,
+    badge,
+    logoLetter,
+    gradient,
+  };
+
+  serverStore.partners.unshift(created);
+  saveStore(serverStore);
+  return res.status(201).json({ partners: serverStore.partners });
+}
+
+function handleAdminPartnerUpdate(idParam: string | number, bodyInput: Record<string, unknown>, res: Response) {
+  const id = Number(idParam);
+  const targetIdx = serverStore.partners.findIndex((p) => p.id === id);
+  if (targetIdx === -1) {
+    return res.status(404).json({ error: 'Partenaire introuvable.' });
+  }
+
+  const existing = serverStore.partners[targetIdx];
+  const name = sanitizeString(bodyInput.name, 80) || existing.name;
+  const category = sanitizeString(bodyInput.category, 50) || existing.category;
+  const contribution = sanitizeString(bodyInput.contribution, 300) || existing.contribution;
+  const badge = sanitizeString(bodyInput.badge, 50) || existing.badge;
+  const logoLetter = sanitizeString(bodyInput.logoLetter, 4) || existing.logoLetter;
+  const gradient = sanitizeString(bodyInput.gradient, 60) || existing.gradient;
+
+  serverStore.partners[targetIdx] = {
+    ...existing,
+    name,
+    category,
+    contribution,
+    badge,
+    logoLetter,
+    gradient,
+  };
+  saveStore(serverStore);
+  return res.json({ partners: serverStore.partners });
+}
+
+function handleAdminPartnerDelete(idParam: string | number, res: Response) {
+  const id = Number(idParam);
+  const next = serverStore.partners.filter((p) => p.id !== id);
+  if (next.length === serverStore.partners.length) {
+    return res.status(404).json({ error: 'Partenaire introuvable.' });
+  }
+  serverStore.partners = next;
+  saveStore(serverStore);
+  return res.json({ partners: serverStore.partners });
 }
 
 function handleAdminCampaignCreate(req: AuthenticatedRequest, res: Response, bodyInput?: Record<string, unknown>) {

@@ -15,11 +15,13 @@ import {
 } from './translations';
 import { PWAInstallButton } from './PWAInstallButton';
 import { AppDownloadPage } from './AppDownloadPage';
+import { GalleryPage } from './GalleryPage';
 import { useOnlineStatus } from './useOnlineStatus';
 import { 
   AdminDashboard, 
   AdminCampaign, 
-  AdminEmergencyAlert 
+  AdminEmergencyAlert,
+  AdminPartner
 } from './AdminDashboard';
 import {
   MonthlyDonationsChart,
@@ -600,8 +602,9 @@ export default function App() {
   // Online Connectivity Status for PWA
   const isOnline = useOnlineStatus();
 
-  // Navigation State (including dedicated Admin Page)
-  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'actions' | 'transparency' | 'faq' | 'contact' | 'profil' | 'historique' | 'carte' | 'stats' | 'reglages' | 'apps' | 'admin'>('home');
+  // Navigation State (including Gallery and Admin Page)
+  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'actions' | 'transparency' | 'gallery' | 'faq' | 'contact' | 'profil' | 'historique' | 'carte' | 'stats' | 'reglages' | 'apps' | 'admin'>('home');
+  const [partnersList, setPartnersList] = useState<Partner[]>(PARTNERS);
 
   // Profile Menu Dropdown State
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -740,11 +743,11 @@ export default function App() {
       : `🚨 ${alertData.badge || 'NOUVELLE URGENCE KINSHASA'}`;
     const notifOptions: NotificationOptions = {
       body: alertData.text,
-      icon: '/pwa-192x192.png',
-      badge: '/pwa-192x192.png',
+      icon: `${import.meta.env.BASE_URL}pwa-192x192.png`,
+      badge: `${import.meta.env.BASE_URL}pwa-192x192.png`,
       tag: isTest ? 'bve-urgency-welcome' : 'bve-urgency-alert',
       requireInteraction: true,
-      data: { url: './', badge: alertData.badge },
+      data: { url: import.meta.env.BASE_URL, badge: alertData.badge },
     };
 
     try {
@@ -826,6 +829,7 @@ export default function App() {
       try {
         const data = await callSecureProxy<{
           campaigns?: AdminCampaign[];
+          partners?: Partner[];
           emergencyAlert?: AdminEmergencyAlert;
           monthlyDonations?: MonthlyDonationPoint[];
         }>('site-data');
@@ -833,6 +837,9 @@ export default function App() {
 
         if (Array.isArray(data.campaigns)) {
           setCampaignsList(data.campaigns);
+        }
+        if (Array.isArray(data.partners)) {
+          setPartnersList(data.partners);
         }
         if (Array.isArray(data.monthlyDonations) && data.monthlyDonations.length > 0) {
           setMonthlyDonations(data.monthlyDonations);
@@ -1061,7 +1068,7 @@ export default function App() {
 
   const currentPartners: Partner[] = useMemo(() => {
     const list = TRANSLATED_PARTNERS[lang] || TRANSLATED_PARTNERS.FR;
-    return PARTNERS.map(orig => {
+    return partnersList.map(orig => {
       const trans = list.find(item => item.id === orig.id);
       return {
         ...orig,
@@ -1070,7 +1077,7 @@ export default function App() {
         badge: trans ? trans.badge : orig.badge
       };
     });
-  }, [lang]);
+  }, [lang, partnersList]);
 
   const currentFaqs = useMemo(() => {
     return TRANSLATED_FAQS[lang] || TRANSLATED_FAQS.FR;
@@ -1996,6 +2003,7 @@ export default function App() {
                 { id: 'about', label: t.navAbout },
                 { id: 'actions', label: t.navActions },
                 { id: 'transparency', label: t.navTransparency },
+                { id: 'gallery', label: lang === 'FR' ? 'Galerie' : 'Gallery' },
                 { id: 'faq', label: t.navFaq },
                 { id: 'contact', label: t.navContact }
               ].map((item) => (
@@ -2012,19 +2020,20 @@ export default function App() {
                 </button>
               ))}
 
-              {/* Admin Portal Nav Button */}
-              <button
-                onClick={() => setActiveTab('admin')}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  activeTab === 'admin' 
-                    ? 'bg-amber-400 text-slate-950 shadow-md font-bold' 
-                    : 'text-amber-300 hover:text-white hover:bg-blue-800/60'
-                }`}
-                title="Accéder au panneau d'administration"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Admin</span>
-              </button>
+              {adminToken && (
+                <button
+                  onClick={() => setActiveTab('admin')}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                    activeTab === 'admin' 
+                      ? 'bg-amber-400 text-slate-950 shadow-md font-bold' 
+                      : 'text-amber-300 hover:text-white hover:bg-blue-800/60'
+                  }`}
+                  title="Tableau de bord administrateur"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Admin</span>
+                </button>
+              )}
             </nav>
 
             {/* Header Right Actions */}
@@ -2258,6 +2267,15 @@ export default function App() {
           {/* PROFILE PAGES */}
           {['profil', 'historique', 'carte', 'stats', 'reglages', 'apps'].includes(activeTab) && renderProfilePage()}
 
+          {/* TAB: GALLERY PAGE */}
+          {activeTab === 'gallery' && (
+            <GalleryPage
+              lang={lang}
+              onDonateClick={() => setIsDonateModalOpen(true)}
+              onToast={showToast}
+            />
+          )}
+
           {/* REAL ADMINISTRATOR DASHBOARD PAGE */}
           {activeTab === 'admin' && (
             <div className="max-w-6xl mx-auto px-4 py-8">
@@ -2266,6 +2284,8 @@ export default function App() {
                 onAuthTokenChange={setAdminToken}
                 campaigns={campaignsList}
                 onUpdateCampaigns={setCampaignsList}
+                partners={partnersList}
+                onUpdatePartners={setPartnersList}
                 emergencyAlert={emergencyAlert}
                 onUpdateEmergencyAlert={setEmergencyAlert}
                 onClose={() => setActiveTab('home')}
@@ -4063,12 +4083,11 @@ export default function App() {
             { id: 'about', label: t.navAbout, icon: Info },
             { id: 'actions', label: t.navActions, icon: Layers },
             { id: 'transparency', label: t.navTransparency, icon: PieChart },
-            { id: 'contact', label: t.navContact, icon: Users },
-            { id: 'admin', label: 'Admin', icon: ShieldCheck }
+            { id: 'gallery', label: lang === 'FR' ? 'Galerie' : 'Gallery', icon: ImageIcon },
+            { id: 'contact', label: t.navContact, icon: Send }
           ].map((item) => {
             const IconComponent = item.icon;
             const isActive = activeTab === item.id;
-            const isAdminItem = item.id === 'admin';
             return (
               <button
                 key={item.id}
@@ -4076,20 +4095,15 @@ export default function App() {
                   setActiveTab(item.id as any);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                title={isAdminItem ? "Accéder au panneau d'administration" : item.label}
+                title={item.label}
                 className={`relative flex flex-col items-center gap-1 py-1 px-1.5 rounded-xl transition-all cursor-pointer ${
                   isActive
                     ? 'text-amber-400 font-bold scale-105'
-                    : isAdminItem
-                    ? 'text-amber-300/80 hover:text-amber-300'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <div className="relative">
                   <IconComponent className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
-                  {isAdminItem && adminToken && (
-                    <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-emerald-400 border border-slate-950" />
-                  )}
                 </div>
                 <span className="text-[10px] tracking-tight leading-none">{item.label}</span>
               </button>
