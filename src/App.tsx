@@ -598,19 +598,39 @@ export default function App() {
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const langMenuRef = useRef<HTMLDivElement>(null);
   const chatbotRef = useRef<HTMLDivElement>(null);
+  const scrollToContactAfterNavRef = useRef(false);
+  const isChatbotVisible = false;
 
   // Online Connectivity Status for PWA
   const isOnline = useOnlineStatus();
 
-  // Navigation State (including Gallery and Admin Page)
-  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'actions' | 'transparency' | 'gallery' | 'faq' | 'contact' | 'profil' | 'historique' | 'carte' | 'stats' | 'reglages' | 'apps' | 'admin'>('home');
+  // Navigation State (including Gallery and Admin Page; Contact merged into About)
+  const [activeTab, setActiveTab] = useState<'home' | 'about' | 'actions' | 'transparency' | 'gallery' | 'faq' | 'profil' | 'historique' | 'carte' | 'stats' | 'reglages' | 'apps' | 'admin'>('home');
   const [partnersList, setPartnersList] = useState<Partner[]>(PARTNERS);
 
   // Profile Menu Dropdown State
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
-  // 1. Scroll-to-top automatically when page/tab changes
+  const navigateToAboutContact = () => {
+    if (activeTab === 'about') {
+      document.getElementById('about-contact-section')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    scrollToContactAfterNavRef.current = true;
+    setActiveTab('about');
+  };
+
+  // 1. Scroll-to-top automatically when page/tab changes (or to embedded contact section)
   useEffect(() => {
+    if (activeTab === 'about' && scrollToContactAfterNavRef.current) {
+      scrollToContactAfterNavRef.current = false;
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.getElementById('about-contact-section')?.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      });
+      return;
+    }
     if (mainContentRef.current) {
       mainContentRef.current.scrollTop = 0;
     }
@@ -2000,12 +2020,11 @@ export default function App() {
             <nav className="hidden md:flex items-center gap-1 bg-blue-900/60 p-1.5 rounded-full border border-blue-700/50">
               {[
                 { id: 'home', label: t.navHome },
-                { id: 'about', label: t.navAbout },
                 { id: 'actions', label: t.navActions },
                 { id: 'transparency', label: t.navTransparency },
                 { id: 'gallery', label: lang === 'FR' ? 'Galerie' : 'Gallery' },
-                { id: 'faq', label: t.navFaq },
-                { id: 'contact', label: t.navContact }
+                { id: 'about', label: t.navAbout },
+                { id: 'faq', label: t.navFaq }
               ].map((item) => (
                 <button
                   key={item.id}
@@ -2782,7 +2801,7 @@ export default function App() {
                     </p>
                   </div>
                   <button 
-                    onClick={() => setActiveTab('contact')}
+                    onClick={navigateToAboutContact}
                     className="mt-4 sm:mt-0 px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl transition shrink-0 shadow-lg"
                   >
                     {lang === 'FR' ? 'Devenir Bénévolat' : 'Join as Volunteer'}
@@ -3093,11 +3112,145 @@ export default function App() {
                       : 'Become a CSR or institutional partner of Bien Vivre Ensemble Foundation.'}
                   </p>
                   <button
-                    onClick={() => setActiveTab('contact')}
+                    onClick={navigateToAboutContact}
                     className="px-5 py-2.5 bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs rounded-xl transition shadow"
                   >
                     {lang === 'FR' ? 'Proposer un Partenariat RSE' : 'Propose a CSR Partnership'}
                   </button>
+                </div>
+              </div>
+
+              {/* SECTION: CONTACT & VOLONTARIAT (INTÉGRÉE DANS À PROPOS) */}
+              <div id="about-contact-section" className="space-y-8 pt-8 border-t border-slate-800 scroll-mt-24">
+                <div className="text-center space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-widest text-blue-400 bg-blue-950/80 px-3.5 py-1 rounded-full border border-blue-800">
+                    {extra.contactBadge}
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-black text-white">
+                    {extra.contactTitle}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
+                    {t.tagline} • Kinshasa RDC
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  
+                  <div className="bg-blue-950 text-white rounded-3xl p-6 border border-blue-800/80 space-y-6 flex flex-col justify-between shadow-xl">
+                    <div className="space-y-5">
+                      <h3 className="text-lg font-black text-amber-300">{extra.contactHeadquarters}</h3>
+                      
+                      <div className="space-y-4 text-xs">
+                        <div className="flex items-start gap-3">
+                          <MapPin className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                          <span className="leading-relaxed">{extra.contactAddress}</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <PhoneCall className="w-5 h-5 text-amber-400 shrink-0" />
+                          <span className="tabular-nums">+243 810 000 000 / +243 990 000 000</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Mail className="w-5 h-5 text-amber-400 shrink-0" />
+                          <span>contact@bienvivreensemble.org</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <a
+                      href="https://wa.me/243810000000"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-2xl flex items-center justify-center gap-2 transition shadow-lg"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      <span>{extra.contactWhatsappBtn}</span>
+                    </a>
+                  </div>
+
+                  <form 
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const form = e.currentTarget;
+                      const formData = new FormData(form);
+                      const name = ((formData.get('name') as string) || '').trim();
+                      const contact = ((formData.get('contact') as string) || '').trim();
+                      const subject = ((formData.get('subject') as string) || 'Bénévolat').trim();
+                      const message = ((formData.get('message') as string) || '').trim();
+
+                      if (!name || !contact || !message) {
+                        showToast(lang === 'FR' ? 'Veuillez remplir tous les champs requis.' : 'Please complete all required fields.');
+                        return;
+                      }
+
+                      try {
+                        await callSecureProxy('volunteers', {
+                          payload: { name, contact, subject, message },
+                        });
+                      } catch {
+                        // Graceful fallback on static hosting
+                      }
+
+                      form.reset();
+                      showToast(extra.contactToastSuccess);
+                    }}
+                    className="bg-slate-800/90 p-6 rounded-3xl border border-slate-700/80 shadow-xl space-y-4"
+                  >
+                    <h3 className="text-base font-extrabold text-white">
+                      {extra.contactFormTitle}
+                    </h3>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-slate-300">{extra.contactNameLabel}</label>
+                      <input 
+                        name="name"
+                        type="text" 
+                        required 
+                        placeholder="Ex: Patient Mukendi"
+                        className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-slate-300">{extra.contactContactLabel}</label>
+                      <input 
+                        name="contact"
+                        type="text" 
+                        required 
+                        placeholder="Ex: patient@gmail.com ou +243..."
+                        className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-slate-300">{extra.contactSubjectLabel}</label>
+                      <select name="subject" className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option>{extra.contactSubjectVolunteer}</option>
+                        <option>{extra.contactSubjectCorporate}</option>
+                        <option>{extra.contactSubjectInKind}</option>
+                        <option>{extra.contactSubjectGeneral}</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-slate-300">Message</label>
+                      <textarea 
+                        name="message"
+                        rows={3} 
+                        required 
+                        placeholder={extra.contactMessagePlaceholder}
+                        className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      ></textarea>
+                    </div>
+
+                    <button 
+                      type="submit"
+                      className="w-full py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2"
+                    >
+                      <Send className="w-4 h-4" />
+                      <span>{extra.contactSendBtn}</span>
+                    </button>
+                  </form>
+
                 </div>
               </div>
 
@@ -3804,13 +3957,15 @@ export default function App() {
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => setIsChatbotOpen(true)}
-                    className="shrink-0 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs rounded-xl shadow-lg border border-purple-400/30 flex items-center gap-2 transition"
-                  >
-                    <Bot className="w-4 h-4 text-amber-300 animate-bounce" />
-                    <span>Poser à Lisa Muska (IA)</span>
-                  </button>
+                  {isChatbotVisible && (
+                    <button
+                      onClick={() => setIsChatbotOpen(true)}
+                      className="shrink-0 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs rounded-xl shadow-lg border border-purple-400/30 flex items-center gap-2 transition"
+                    >
+                      <Bot className="w-4 h-4 text-amber-300 animate-bounce" />
+                      <span>Poser à Lisa Muska (IA)</span>
+                    </button>
+                  )}
                 </div>
 
                 <form 
@@ -3936,155 +4091,16 @@ export default function App() {
             </div>
           )}
 
-          {/* TAB 6: CONTACT & VOLUNTEER */}
-          {activeTab === 'contact' && (
-            <div className="px-6 py-8 max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
-              
-              <div className="text-center space-y-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-blue-400 bg-blue-950/80 px-3.5 py-1 rounded-full border border-blue-800">
-                  {extra.contactBadge}
-                </span>
-                <h1 className="text-2xl sm:text-3xl font-black text-white">
-                  {extra.contactTitle}
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
-                  {t.tagline} • Kinshasa RDC
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
-                <div className="bg-blue-950 text-white rounded-3xl p-6 border border-blue-800/80 space-y-6 flex flex-col justify-between shadow-xl">
-                  <div className="space-y-5">
-                    <h3 className="text-lg font-black text-amber-300">{extra.contactHeadquarters}</h3>
-                    
-                    <div className="space-y-4 text-xs">
-                      <div className="flex items-start gap-3">
-                        <MapPin className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                        <span className="leading-relaxed">{extra.contactAddress}</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <PhoneCall className="w-5 h-5 text-amber-400 shrink-0" />
-                        <span className="tabular-nums">+243 810 000 000 / +243 990 000 000</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Mail className="w-5 h-5 text-amber-400 shrink-0" />
-                        <span>contact@bienvivreensemble.org</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <a
-                    href="https://wa.me/243810000000"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-2xl flex items-center justify-center gap-2 transition shadow-lg"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>{extra.contactWhatsappBtn}</span>
-                  </a>
-                </div>
-
-                <form 
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const form = e.currentTarget;
-                    const formData = new FormData(form);
-                    const name = ((formData.get('name') as string) || '').trim();
-                    const contact = ((formData.get('contact') as string) || '').trim();
-                    const subject = ((formData.get('subject') as string) || 'Bénévolat').trim();
-                    const message = ((formData.get('message') as string) || '').trim();
-
-                    if (!name || !contact || !message) {
-                      showToast(lang === 'FR' ? 'Veuillez remplir tous les champs requis.' : 'Please complete all required fields.');
-                      return;
-                    }
-
-                    try {
-                      await callSecureProxy('volunteers', {
-                        payload: { name, contact, subject, message },
-                      });
-                    } catch {
-                      // Graceful fallback on static hosting
-                    }
-
-                    form.reset();
-                    showToast(extra.contactToastSuccess);
-                  }}
-                  className="bg-slate-800/90 p-6 rounded-3xl border border-slate-700/80 shadow-xl space-y-4"
-                >
-                  <h3 className="text-base font-extrabold text-white">
-                    {extra.contactFormTitle}
-                  </h3>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-300">{extra.contactNameLabel}</label>
-                    <input 
-                      name="name"
-                      type="text" 
-                      required 
-                      placeholder="Ex: Patient Mukendi"
-                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-300">{extra.contactContactLabel}</label>
-                    <input 
-                      name="contact"
-                      type="text" 
-                      required 
-                      placeholder="Ex: patient@gmail.com ou +243..."
-                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-300">{extra.contactSubjectLabel}</label>
-                    <select name="subject" className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                      <option>{extra.contactSubjectVolunteer}</option>
-                      <option>{extra.contactSubjectCorporate}</option>
-                      <option>{extra.contactSubjectInKind}</option>
-                      <option>{extra.contactSubjectGeneral}</option>
-                    </select>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-300">Message</label>
-                    <textarea 
-                      name="message"
-                      rows={3} 
-                      required 
-                      placeholder={extra.contactMessagePlaceholder}
-                      className="w-full text-xs p-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    ></textarea>
-                  </div>
-
-                  <button 
-                    type="submit"
-                    className="w-full py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2"
-                  >
-                    <Send className="w-4 h-4" />
-                    <span>{extra.contactSendBtn}</span>
-                  </button>
-                </form>
-
-              </div>
-
-            </div>
-          )}
-
         </main>
 
         {/* --- MOBILE BOTTOM NAVIGATION BAR --- */}
         <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 py-2 px-1.5 flex items-center justify-around shadow-2xl">
           {[
             { id: 'home', label: t.navHome, icon: Home },
-            { id: 'about', label: t.navAbout, icon: Info },
             { id: 'actions', label: t.navActions, icon: Layers },
             { id: 'transparency', label: t.navTransparency, icon: PieChart },
             { id: 'gallery', label: lang === 'FR' ? 'Galerie' : 'Gallery', icon: ImageIcon },
-            { id: 'contact', label: t.navContact, icon: Send }
+            { id: 'about', label: t.navAbout, icon: Info }
           ].map((item) => {
             const IconComponent = item.icon;
             const isActive = activeTab === item.id;
@@ -4111,136 +4127,138 @@ export default function App() {
           })}
         </nav>
 
-        {/* --- FLOATING CHATBOT "LISA MUSKA" BUBBLE (ABOVE DONATION BUBBLE) --- */}
-        <div ref={chatbotRef}>
-          <button
-            onClick={() => setIsChatbotOpen(!isChatbotOpen)}
-            className="fixed bottom-36 right-5 md:bottom-24 md:right-8 z-40 bg-gradient-to-tr from-purple-600 via-indigo-600 to-purple-500 text-white p-3.5 rounded-full shadow-2xl shadow-purple-500/40 hover:scale-110 active:scale-95 transition-all flex items-center justify-center border-2 border-purple-300/60 group"
-            title="Discuter avec Lisa Muska - Assistante IA"
-          >
-            <div className="relative">
-              <Bot className="w-6 h-6 text-amber-300" />
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-blue-400 border-2 border-slate-900 rounded-full animate-pulse"></span>
-            </div>
-            <span className="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs group-hover:ml-2 transition-all duration-300 text-xs font-black text-amber-300">
-              Lisa Muska (IA)
-            </span>
-          </button>
+        {/* --- FLOATING CHATBOT "LISA MUSKA" BUBBLE (MASQUÉE) --- */}
+        {isChatbotVisible && (
+          <div ref={chatbotRef}>
+            <button
+              onClick={() => setIsChatbotOpen(!isChatbotOpen)}
+              className="fixed bottom-36 right-5 md:bottom-24 md:right-8 z-40 bg-gradient-to-tr from-purple-600 via-indigo-600 to-purple-500 text-white p-3.5 rounded-full shadow-2xl shadow-purple-500/40 hover:scale-110 active:scale-95 transition-all flex items-center justify-center border-2 border-purple-300/60 group"
+              title="Discuter avec Lisa Muska - Assistante IA"
+            >
+              <div className="relative">
+                <Bot className="w-6 h-6 text-amber-300" />
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-blue-400 border-2 border-slate-900 rounded-full animate-pulse"></span>
+              </div>
+              <span className="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs group-hover:ml-2 transition-all duration-300 text-xs font-black text-amber-300">
+                Lisa Muska (IA)
+              </span>
+            </button>
 
-          {/* --- 🤖 CHATBOT INTERACTIF LISA MUSKA WINDOW --- */}
-          {isChatbotOpen && (
-            <div className="fixed bottom-20 right-4 sm:right-8 z-50 w-[calc(100vw-2rem)] sm:w-96 rounded-3xl bg-slate-900 text-white border border-slate-700 shadow-2xl flex flex-col max-h-[550px] overflow-hidden animate-in zoom-in-95 duration-200">
-              
-              {/* Header */}
-              <div className="p-4 bg-gradient-to-r from-purple-900 via-slate-900 to-indigo-950 border-b border-slate-700 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="relative">
-                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 to-amber-400 text-slate-950 flex items-center justify-center font-black shadow border border-purple-300/40">
-                      <Bot className="w-6 h-6 text-slate-950" />
+            {/* --- 🤖 CHATBOT INTERACTIF LISA MUSKA WINDOW --- */}
+            {isChatbotOpen && (
+              <div className="fixed bottom-20 right-4 sm:right-8 z-50 w-[calc(100vw-2rem)] sm:w-96 rounded-3xl bg-slate-900 text-white border border-slate-700 shadow-2xl flex flex-col max-h-[550px] overflow-hidden animate-in zoom-in-95 duration-200">
+                
+                {/* Header */}
+                <div className="p-4 bg-gradient-to-r from-purple-900 via-slate-900 to-indigo-950 border-b border-slate-700 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 to-amber-400 text-slate-950 flex items-center justify-center font-black shadow border border-purple-300/40">
+                        <Bot className="w-6 h-6 text-slate-950" />
+                      </div>
+                      <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-blue-400 border-2 border-slate-900 rounded-full"></span>
                     </div>
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-blue-400 border-2 border-slate-900 rounded-full"></span>
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="font-extrabold text-white text-sm">Lisa Muska</h3>
+                        <span className="text-[9px] font-black text-amber-300 bg-amber-400/20 px-1.5 py-0.2 rounded border border-amber-400/30">IA Guide</span>
+                      </div>
+                      <p className="text-[10px] text-purple-200 flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-amber-400" />
+                        <span>Assistante Virtuelle de la Fondation</span>
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <h3 className="font-extrabold text-white text-sm">Lisa Muska</h3>
-                      <span className="text-[9px] font-black text-amber-300 bg-amber-400/20 px-1.5 py-0.2 rounded border border-amber-400/30">IA Guide</span>
-                    </div>
-                    <p className="text-[10px] text-purple-200 flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-amber-400" />
-                      <span>Assistante Virtuelle de la Fondation</span>
-                    </p>
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => setIsChatbotOpen(false)}
+                      className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setIsChatbotOpen(false)}
-                    className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
+                {/* Quick Suggestion Chips */}
+                <div className="p-2.5 bg-slate-950/80 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto text-[10px]">
+                  {[
+                    { label: '💰 Don M-Pesa / Visa', prompt: 'Comment faire un don M-Pesa ou Visa ?' },
+                    { label: '📍 Projets Kinshasa', prompt: 'Quels sont vos projets actuels à Kinshasa ?' },
+                    { label: '🆔 Carte Membre', prompt: 'Où puis-je trouver ma carte de membre ?' },
+                    { label: '📊 Transparence', prompt: 'Comment les dons sont-ils utilisés ?' }
+                  ].map((chip, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleSendChatMessage(chip.prompt)}
+                      className="shrink-0 px-2.5 py-1 bg-slate-800 hover:bg-purple-900/60 text-slate-200 hover:text-amber-300 rounded-full border border-slate-700 hover:border-amber-400/40 transition whitespace-nowrap font-medium"
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
                 </div>
-              </div>
 
-              {/* Quick Suggestion Chips */}
-              <div className="p-2.5 bg-slate-950/80 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto text-[10px]">
-                {[
-                  { label: '💰 Don M-Pesa / Visa', prompt: 'Comment faire un don M-Pesa ou Visa ?' },
-                  { label: '📍 Projets Kinshasa', prompt: 'Quels sont vos projets actuels à Kinshasa ?' },
-                  { label: '🆔 Carte Membre', prompt: 'Où puis-je trouver ma carte de membre ?' },
-                  { label: '📊 Transparence', prompt: 'Comment les dons sont-ils utilisés ?' }
-                ].map((chip, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleSendChatMessage(chip.prompt)}
-                    className="shrink-0 px-2.5 py-1 bg-slate-800 hover:bg-purple-900/60 text-slate-200 hover:text-amber-300 rounded-full border border-slate-700 hover:border-amber-400/40 transition whitespace-nowrap font-medium"
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
+                {/* Chat Messages Container */}
+                <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-slate-900/90 text-xs">
+                  {chatMessages.map((msg, index) => (
+                    <div
+                      key={index}
+                      className={`flex gap-2.5 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                    >
+                      {msg.sender === 'lisa' && (
+                        <div className="w-7 h-7 rounded-full bg-purple-600/30 border border-purple-400/40 flex items-center justify-center text-amber-300 shrink-0 mt-0.5">
+                          <Bot className="w-4 h-4" />
+                        </div>
+                      )}
 
-              {/* Chat Messages Container */}
-              <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-slate-900/90 text-xs">
-                {chatMessages.map((msg, index) => (
-                  <div
-                    key={index}
-                    className={`flex gap-2.5 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-                  >
-                    {msg.sender === 'lisa' && (
-                      <div className="w-7 h-7 rounded-full bg-purple-600/30 border border-purple-400/40 flex items-center justify-center text-amber-300 shrink-0 mt-0.5">
-                        <Bot className="w-4 h-4" />
-                      </div>
-                    )}
-
-                    <div className={`max-w-[82%] rounded-2xl p-3 space-y-1 ${
-                      msg.sender === 'user'
-                        ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-medium rounded-tr-none'
-                        : 'bg-slate-800 text-slate-100 border border-slate-700/80 rounded-tl-none leading-relaxed'
-                    }`}>
-                      <div className="whitespace-pre-wrap">{msg.text}</div>
-                      <div className={`text-[9px] text-right ${msg.sender === 'user' ? 'text-slate-800 font-bold' : 'text-slate-400'}`}>
-                        {msg.time}
+                      <div className={`max-w-[82%] rounded-2xl p-3 space-y-1 ${
+                        msg.sender === 'user'
+                          ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-medium rounded-tr-none'
+                          : 'bg-slate-800 text-slate-100 border border-slate-700/80 rounded-tl-none leading-relaxed'
+                      }`}>
+                        <div className="whitespace-pre-wrap">{msg.text}</div>
+                        <div className={`text-[9px] text-right ${msg.sender === 'user' ? 'text-slate-800 font-bold' : 'text-slate-400'}`}>
+                          {msg.time}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
 
-                {isChatbotTyping && (
-                  <div className="flex items-center gap-2 text-slate-400 text-xs italic bg-slate-800/50 p-2.5 rounded-2xl max-w-[70%] border border-slate-700/50">
-                    <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
-                    <span>Lisa Muska rédige sa réponse...</span>
-                  </div>
-                )}
-              </div>
+                  {isChatbotTyping && (
+                    <div className="flex items-center gap-2 text-slate-400 text-xs italic bg-slate-800/50 p-2.5 rounded-2xl max-w-[70%] border border-slate-700/50">
+                      <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
+                      <span>Lisa Muska rédige sa réponse...</span>
+                    </div>
+                  )}
+                </div>
 
-              {/* Input Form */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendChatMessage();
-                }}
-                className="p-3 bg-slate-950 border-t border-slate-800 flex items-center gap-2"
-              >
-                <input
-                  type="text"
-                  placeholder="Posez votre question à Lisa Muska..."
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  className="flex-1 bg-slate-900 text-white text-xs p-2.5 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-                <button
-                  type="submit"
-                  disabled={!chatInput.trim() || isChatbotTyping}
-                  className="p-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-50 text-white rounded-xl shadow transition"
+                {/* Input Form */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleSendChatMessage();
+                  }}
+                  className="p-3 bg-slate-950 border-t border-slate-800 flex items-center gap-2"
                 >
-                  <Send className="w-4 h-4" />
-                </button>
-              </form>
+                  <input
+                    type="text"
+                    placeholder="Posez votre question à Lisa Muska..."
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    className="flex-1 bg-slate-900 text-white text-xs p-2.5 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!chatInput.trim() || isChatbotTyping}
+                    className="p-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-50 text-white rounded-xl shadow transition"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                </form>
 
-            </div>
-          )}
-        </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* --- FLOATING DONATION BUTTON (FAB) --- */}
         <button
